@@ -126,8 +126,7 @@ or `edit_similarity` ≥ 0.95, and *good* otherwise.
 ## 4. Attention extraction (Hongjie + Osama): push the results to this repo
 
 **Question:** which prompt tokens does the model attend to while it produces the memorized solution, and does a
-rewrite or renaming remove them? Eshgin will download your results, analyze them and build the presentation,
-so the **output format below matters more than the code**.
+rewrite or renaming remove them? 
 
 **Input:** `data/token_probs_renamed/inputs.jsonl`, with 1524 rows = 127 tasks × {HumanEval original + 5 DyCodeEval
 rewrites} × {original names, renamed}. Each row has `id`, `task`, `variant` (`orig`, `p1`–`p5`), `condition`
