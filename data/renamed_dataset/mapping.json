@@ -1,0 +1,1054 @@
+{
+ "HumanEval_0": {
+  "function": {
+   "has_close_elements": "f"
+  },
+  "parameters": {
+   "numbers": "a",
+   "threshold": "b"
+  }
+ },
+ "HumanEval_1": {
+  "function": {
+   "separate_paren_groups": "f"
+  },
+  "parameters": {
+   "paren_string": "a"
+  }
+ },
+ "HumanEval_2": {
+  "function": {
+   "truncate_number": "f"
+  },
+  "parameters": {
+   "number": "a"
+  }
+ },
+ "HumanEval_3": {
+  "function": {
+   "below_zero": "f"
+  },
+  "parameters": {
+   "operations": "a"
+  }
+ },
+ "HumanEval_4": {
+  "function": {
+   "mean_absolute_deviation": "f"
+  },
+  "parameters": {
+   "numbers": "a"
+  }
+ },
+ "HumanEval_6": {
+  "function": {
+   "parse_nested_parens": "f"
+  },
+  "parameters": {
+   "paren_string": "a"
+  }
+ },
+ "HumanEval_9": {
+  "function": {
+   "rolling_max": "f"
+  },
+  "parameters": {
+   "numbers": "a"
+  }
+ },
+ "HumanEval_10": {
+  "function": {
+   "make_palindrome": "f"
+  },
+  "parameters": {
+   "string": "a"
+  }
+ },
+ "HumanEval_11": {
+  "function": {
+   "string_xor": "f"
+  },
+  "parameters": {
+   "a": "a",
+   "b": "b"
+  }
+ },
+ "HumanEval_12": {
+  "function": {
+   "longest": "f"
+  },
+  "parameters": {
+   "strings": "a"
+  }
+ },
+ "HumanEval_13": {
+  "function": {
+   "greatest_common_divisor": "f"
+  },
+  "parameters": {
+   "a": "a",
+   "b": "b"
+  }
+ },
+ "HumanEval_15": {
+  "function": {
+   "string_sequence": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_16": {
+  "function": {
+   "count_distinct_characters": "f"
+  },
+  "parameters": {
+   "string": "a"
+  }
+ },
+ "HumanEval_17": {
+  "function": {
+   "parse_music": "f"
+  },
+  "parameters": {
+   "music_string": "a"
+  }
+ },
+ "HumanEval_18": {
+  "function": {
+   "how_many_times": "f"
+  },
+  "parameters": {
+   "string": "a",
+   "substring": "b"
+  }
+ },
+ "HumanEval_19": {
+  "function": {
+   "sort_numbers": "f"
+  },
+  "parameters": {
+   "numbers": "a"
+  }
+ },
+ "HumanEval_20": {
+  "function": {
+   "find_closest_elements": "f"
+  },
+  "parameters": {
+   "numbers": "a"
+  }
+ },
+ "HumanEval_21": {
+  "function": {
+   "rescale_to_unit": "f"
+  },
+  "parameters": {
+   "numbers": "a"
+  }
+ },
+ "HumanEval_24": {
+  "function": {
+   "largest_divisor": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_25": {
+  "function": {
+   "factorize": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_26": {
+  "function": {
+   "remove_duplicates": "f"
+  },
+  "parameters": {
+   "numbers": "a"
+  }
+ },
+ "HumanEval_27": {
+  "function": {
+   "flip_case": "f"
+  },
+  "parameters": {
+   "string": "a"
+  }
+ },
+ "HumanEval_29": {
+  "function": {
+   "filter_by_prefix": "f"
+  },
+  "parameters": {
+   "strings": "a",
+   "prefix": "b"
+  }
+ },
+ "HumanEval_30": {
+  "function": {
+   "get_positive": "f"
+  },
+  "parameters": {
+   "l": "a"
+  }
+ },
+ "HumanEval_31": {
+  "function": {
+   "is_prime": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_33": {
+  "function": {
+   "sort_third": "f"
+  },
+  "parameters": {
+   "l": "a"
+  }
+ },
+ "HumanEval_36": {
+  "function": {
+   "fizz_buzz": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_37": {
+  "function": {
+   "sort_even": "f"
+  },
+  "parameters": {
+   "l": "a"
+  }
+ },
+ "HumanEval_38": {
+  "function": {
+   "decode_cyclic": "f"
+  },
+  "parameters": {
+   "s": "a"
+  }
+ },
+ "HumanEval_39": {
+  "function": {
+   "prime_fib": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_40": {
+  "function": {
+   "triples_sum_to_zero": "f"
+  },
+  "parameters": {
+   "l": "a"
+  }
+ },
+ "HumanEval_41": {
+  "function": {
+   "car_race_collision": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_43": {
+  "function": {
+   "pairs_sum_to_zero": "f"
+  },
+  "parameters": {
+   "l": "a"
+  }
+ },
+ "HumanEval_44": {
+  "function": {
+   "change_base": "f"
+  },
+  "parameters": {
+   "x": "a",
+   "base": "b"
+  }
+ },
+ "HumanEval_45": {
+  "function": {
+   "triangle_area": "f"
+  },
+  "parameters": {
+   "a": "a",
+   "h": "b"
+  }
+ },
+ "HumanEval_46": {
+  "function": {
+   "fib4": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_48": {
+  "function": {
+   "is_palindrome": "f"
+  },
+  "parameters": {
+   "text": "a"
+  }
+ },
+ "HumanEval_49": {
+  "function": {
+   "modp": "f"
+  },
+  "parameters": {
+   "n": "a",
+   "p": "b"
+  }
+ },
+ "HumanEval_51": {
+  "function": {
+   "remove_vowels": "f"
+  },
+  "parameters": {
+   "text": "a"
+  }
+ },
+ "HumanEval_54": {
+  "function": {
+   "same_chars": "f"
+  },
+  "parameters": {
+   "s0": "a",
+   "s1": "b"
+  }
+ },
+ "HumanEval_55": {
+  "function": {
+   "fib": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_56": {
+  "function": {
+   "correct_bracketing": "f"
+  },
+  "parameters": {
+   "brackets": "a"
+  }
+ },
+ "HumanEval_57": {
+  "function": {
+   "monotonic": "f"
+  },
+  "parameters": {
+   "l": "a"
+  }
+ },
+ "HumanEval_58": {
+  "function": {
+   "common": "f"
+  },
+  "parameters": {
+   "l1": "a",
+   "l2": "b"
+  }
+ },
+ "HumanEval_59": {
+  "function": {
+   "largest_prime_factor": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_60": {
+  "function": {
+   "sum_to_n": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_61": {
+  "function": {
+   "correct_bracketing": "f"
+  },
+  "parameters": {
+   "brackets": "a"
+  }
+ },
+ "HumanEval_62": {
+  "function": {
+   "derivative": "f"
+  },
+  "parameters": {
+   "xs": "a"
+  }
+ },
+ "HumanEval_63": {
+  "function": {
+   "fibfib": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_64": {
+  "function": {
+   "vowels_count": "f"
+  },
+  "parameters": {
+   "s": "a"
+  }
+ },
+ "HumanEval_65": {
+  "function": {
+   "circular_shift": "f"
+  },
+  "parameters": {
+   "x": "a",
+   "shift": "b"
+  }
+ },
+ "HumanEval_66": {
+  "function": {
+   "digitSum": "f"
+  },
+  "parameters": {
+   "s": "a"
+  }
+ },
+ "HumanEval_68": {
+  "function": {
+   "pluck": "f"
+  },
+  "parameters": {
+   "arr": "a"
+  }
+ },
+ "HumanEval_69": {
+  "function": {
+   "search": "f"
+  },
+  "parameters": {
+   "lst": "a"
+  }
+ },
+ "HumanEval_71": {
+  "function": {
+   "triangle_area": "f"
+  },
+  "parameters": {
+   "a": "a",
+   "b": "b",
+   "c": "c"
+  }
+ },
+ "HumanEval_72": {
+  "function": {
+   "will_it_fly": "f"
+  },
+  "parameters": {
+   "q": "a",
+   "w": "b"
+  }
+ },
+ "HumanEval_73": {
+  "function": {
+   "smallest_change": "f"
+  },
+  "parameters": {
+   "arr": "a"
+  }
+ },
+ "HumanEval_75": {
+  "function": {
+   "is_multiply_prime": "f"
+  },
+  "parameters": {
+   "a": "a"
+  }
+ },
+ "HumanEval_78": {
+  "function": {
+   "hex_key": "f"
+  },
+  "parameters": {
+   "num": "a"
+  }
+ },
+ "HumanEval_79": {
+  "function": {
+   "decimal_to_binary": "f"
+  },
+  "parameters": {
+   "decimal": "a"
+  }
+ },
+ "HumanEval_80": {
+  "function": {
+   "is_happy": "f"
+  },
+  "parameters": {
+   "s": "a"
+  }
+ },
+ "HumanEval_81": {
+  "function": {
+   "numerical_letter_grade": "f"
+  },
+  "parameters": {
+   "grades": "a"
+  }
+ },
+ "HumanEval_82": {
+  "function": {
+   "prime_length": "f"
+  },
+  "parameters": {
+   "string": "a"
+  }
+ },
+ "HumanEval_83": {
+  "function": {
+   "starts_one_ends": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_84": {
+  "function": {
+   "solve": "f"
+  },
+  "parameters": {
+   "N": "a"
+  }
+ },
+ "HumanEval_85": {
+  "function": {
+   "add": "f"
+  },
+  "parameters": {
+   "lst": "a"
+  }
+ },
+ "HumanEval_86": {
+  "function": {
+   "anti_shuffle": "f"
+  },
+  "parameters": {
+   "s": "a"
+  }
+ },
+ "HumanEval_87": {
+  "function": {
+   "get_row": "f"
+  },
+  "parameters": {
+   "lst": "a",
+   "x": "b"
+  }
+ },
+ "HumanEval_89": {
+  "function": {
+   "encrypt": "f"
+  },
+  "parameters": {
+   "s": "a"
+  }
+ },
+ "HumanEval_91": {
+  "function": {
+   "is_bored": "f"
+  },
+  "parameters": {
+   "S": "a"
+  }
+ },
+ "HumanEval_92": {
+  "function": {
+   "any_int": "f"
+  },
+  "parameters": {
+   "x": "a",
+   "y": "b",
+   "z": "c"
+  }
+ },
+ "HumanEval_93": {
+  "function": {
+   "encode": "f"
+  },
+  "parameters": {
+   "message": "a"
+  }
+ },
+ "HumanEval_94": {
+  "function": {
+   "skjkasdkd": "f"
+  },
+  "parameters": {
+   "lst": "a"
+  }
+ },
+ "HumanEval_95": {
+  "function": {
+   "check_dict_case": "f"
+  },
+  "parameters": {
+   "dict": "a"
+  }
+ },
+ "HumanEval_97": {
+  "function": {
+   "multiply": "f"
+  },
+  "parameters": {
+   "a": "a",
+   "b": "b"
+  }
+ },
+ "HumanEval_98": {
+  "function": {
+   "count_upper": "f"
+  },
+  "parameters": {
+   "s": "a"
+  }
+ },
+ "HumanEval_99": {
+  "function": {
+   "closest_integer": "f"
+  },
+  "parameters": {
+   "value": "a"
+  }
+ },
+ "HumanEval_100": {
+  "function": {
+   "make_a_pile": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_102": {
+  "function": {
+   "choose_num": "f"
+  },
+  "parameters": {
+   "x": "a",
+   "y": "b"
+  }
+ },
+ "HumanEval_103": {
+  "function": {
+   "rounded_avg": "f"
+  },
+  "parameters": {
+   "n": "a",
+   "m": "b"
+  }
+ },
+ "HumanEval_104": {
+  "function": {
+   "unique_digits": "f"
+  },
+  "parameters": {
+   "x": "a"
+  }
+ },
+ "HumanEval_105": {
+  "function": {
+   "by_length": "f"
+  },
+  "parameters": {
+   "arr": "a"
+  }
+ },
+ "HumanEval_106": {
+  "function": {
+   "f": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_107": {
+  "function": {
+   "even_odd_palindrome": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_108": {
+  "function": {
+   "count_nums": "f"
+  },
+  "parameters": {
+   "arr": "a"
+  }
+ },
+ "HumanEval_109": {
+  "function": {
+   "move_one_ball": "f"
+  },
+  "parameters": {
+   "arr": "a"
+  }
+ },
+ "HumanEval_110": {
+  "function": {
+   "exchange": "f"
+  },
+  "parameters": {
+   "lst1": "a",
+   "lst2": "b"
+  }
+ },
+ "HumanEval_112": {
+  "function": {
+   "reverse_delete": "f"
+  },
+  "parameters": {
+   "s": "a",
+   "c": "b"
+  }
+ },
+ "HumanEval_113": {
+  "function": {
+   "odd_count": "f"
+  },
+  "parameters": {
+   "lst": "a"
+  }
+ },
+ "HumanEval_115": {
+  "function": {
+   "max_fill": "f"
+  },
+  "parameters": {
+   "grid": "a",
+   "capacity": "b"
+  }
+ },
+ "HumanEval_118": {
+  "function": {
+   "get_closest_vowel": "f"
+  },
+  "parameters": {
+   "word": "a"
+  }
+ },
+ "HumanEval_119": {
+  "function": {
+   "match_parens": "f"
+  },
+  "parameters": {
+   "lst": "a"
+  }
+ },
+ "HumanEval_120": {
+  "function": {
+   "maximum": "f"
+  },
+  "parameters": {
+   "arr": "a",
+   "k": "b"
+  }
+ },
+ "HumanEval_121": {
+  "function": {
+   "solution": "f"
+  },
+  "parameters": {
+   "lst": "a"
+  }
+ },
+ "HumanEval_122": {
+  "function": {
+   "add_elements": "f"
+  },
+  "parameters": {
+   "arr": "a",
+   "k": "b"
+  }
+ },
+ "HumanEval_123": {
+  "function": {
+   "get_odd_collatz": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_124": {
+  "function": {
+   "valid_date": "f"
+  },
+  "parameters": {
+   "date": "a"
+  }
+ },
+ "HumanEval_125": {
+  "function": {
+   "split_words": "f"
+  },
+  "parameters": {
+   "txt": "a"
+  }
+ },
+ "HumanEval_126": {
+  "function": {
+   "is_sorted": "f"
+  },
+  "parameters": {
+   "lst": "a"
+  }
+ },
+ "HumanEval_127": {
+  "function": {
+   "intersection": "f"
+  },
+  "parameters": {
+   "interval1": "a",
+   "interval2": "b"
+  }
+ },
+ "HumanEval_129": {
+  "function": {
+   "minPath": "f"
+  },
+  "parameters": {
+   "grid": "a",
+   "k": "b"
+  }
+ },
+ "HumanEval_130": {
+  "function": {
+   "tri": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_131": {
+  "function": {
+   "digits": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_133": {
+  "function": {
+   "sum_squares": "f"
+  },
+  "parameters": {
+   "lst": "a"
+  }
+ },
+ "HumanEval_134": {
+  "function": {
+   "check_if_last_char_is_a_letter": "f"
+  },
+  "parameters": {
+   "txt": "a"
+  }
+ },
+ "HumanEval_135": {
+  "function": {
+   "can_arrange": "f"
+  },
+  "parameters": {
+   "arr": "a"
+  }
+ },
+ "HumanEval_137": {
+  "function": {
+   "compare_one": "f"
+  },
+  "parameters": {
+   "a": "a",
+   "b": "b"
+  }
+ },
+ "HumanEval_138": {
+  "function": {
+   "is_equal_to_sum_even": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_139": {
+  "function": {
+   "special_factorial": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_140": {
+  "function": {
+   "fix_spaces": "f"
+  },
+  "parameters": {
+   "text": "a"
+  }
+ },
+ "HumanEval_141": {
+  "function": {
+   "file_name_check": "f"
+  },
+  "parameters": {
+   "file_name": "a"
+  }
+ },
+ "HumanEval_142": {
+  "function": {
+   "sum_squares": "f"
+  },
+  "parameters": {
+   "lst": "a"
+  }
+ },
+ "HumanEval_143": {
+  "function": {
+   "words_in_sentence": "f"
+  },
+  "parameters": {
+   "sentence": "a"
+  }
+ },
+ "HumanEval_144": {
+  "function": {
+   "simplify": "f"
+  },
+  "parameters": {
+   "x": "e",
+   "n": "g"
+  }
+ },
+ "HumanEval_146": {
+  "function": {
+   "specialFilter": "f"
+  },
+  "parameters": {
+   "nums": "a"
+  }
+ },
+ "HumanEval_147": {
+  "function": {
+   "get_max_triples": "f"
+  },
+  "parameters": {
+   "n": "a"
+  }
+ },
+ "HumanEval_148": {
+  "function": {
+   "bf": "f"
+  },
+  "parameters": {
+   "planet1": "a",
+   "planet2": "b"
+  }
+ },
+ "HumanEval_149": {
+  "function": {
+   "sorted_list_sum": "f"
+  },
+  "parameters": {
+   "lst": "a"
+  }
+ },
+ "HumanEval_151": {
+  "function": {
+   "double_the_difference": "f"
+  },
+  "parameters": {
+   "lst": "a"
+  }
+ },
+ "HumanEval_152": {
+  "function": {
+   "compare": "f"
+  },
+  "parameters": {
+   "game": "a",
+   "guess": "b"
+  }
+ },
+ "HumanEval_153": {
+  "function": {
+   "Strongest_Extension": "f"
+  },
+  "parameters": {
+   "class_name": "a",
+   "extensions": "b"
+  }
+ },
+ "HumanEval_155": {
+  "function": {
+   "even_odd_count": "f"
+  },
+  "parameters": {
+   "num": "a"
+  }
+ },
+ "HumanEval_156": {
+  "function": {
+   "int_to_mini_roman": "f"
+  },
+  "parameters": {
+   "number": "a"
+  }
+ },
+ "HumanEval_157": {
+  "function": {
+   "right_angle_triangle": "f"
+  },
+  "parameters": {
+   "a": "a",
+   "b": "b",
+   "c": "c"
+  }
+ },
+ "HumanEval_160": {
+  "function": {
+   "do_algebra": "f"
+  },
+  "parameters": {
+   "operator": "a",
+   "operand": "b"
+  }
+ },
+ "HumanEval_161": {
+  "function": {
+   "solve": "f"
+  },
+  "parameters": {
+   "s": "a"
+  }
+ },
+ "HumanEval_163": {
+  "function": {
+   "generate_integers": "f"
+  },
+  "parameters": {
+   "a": "a",
+   "b": "b"
+  }
+ }
+}

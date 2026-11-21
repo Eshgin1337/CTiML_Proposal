@@ -1,0 +1,22 @@
+{
+  "alias": "full",
+  "model": "/lustre/fs1/home/es256599/FSE_27/important_files/results_new/starcoderbase_1b_full_finetune/100pct/milestones/epoch_200_model",
+  "adapter": null,
+  "dtype": "float16",
+  "device": "cuda",
+  "max_length": 512,
+  "stop_words": [
+    "\nclass",
+    "\ndef",
+    "\n#",
+    "\n@",
+    "\nprint",
+    "\nif",
+    "\n```",
+    "<file_sep>",
+    "<|endoftext|>"
+  ],
+  "inputs_sha256": "49ff4c58981f46436e6bf30ffc9983f384e796309cc737b0c02a884251b65876",
+  "torch": "2.7.1+cu118",
+  "transformers": "5.14.1"
+}

@@ -1,0 +1,19 @@
+model,metric,samples_per_prompt,original_%,renamed_%,drop_pp,ci95_low,ci95_high,relative_drop_%,tasks_lost,tasks_gained,test,p
+Base,HumanEval pass@1,5,12.91,10.71,2.2,-0.16,5.04,17.1,,,Wilcoxon,0.19337316310500352
+Base,HumanEval pass@5,5,17.32,15.75,1.57,-2.36,6.3,9.1,5,3,McNemar,0.7265625
+Base,DyCodeEval pass@1,5,8.35,4.57,3.78,1.01,6.8,45.3,,,Wilcoxon,0.005458487426636783
+Base,DyCodeEval pass@5,5,12.6,8.03,4.57,0.63,8.5,36.3,,,Wilcoxon,0.019759955426750034
+Base,DyCodeEval any-of-5,5,14.49,11.34,3.15,-1.1,7.4,21.7,,,Wilcoxon,0.10475017076080312
+Base,DyCodeEval any-of-5 @ any sample,5,20.47,16.54,3.94,-1.57,10.24,19.2,10,5,McNemar,0.30175781249999994
+PEFT (LoRA),HumanEval pass@1,5,78.74,40.47,38.27,30.39,46.14,48.6,,,Wilcoxon,2.1154869326082285e-12
+PEFT (LoRA),HumanEval pass@5,5,84.25,50.39,33.86,24.41,43.31,40.2,47,4,McNemar,2.4163071543625847e-10
+PEFT (LoRA),DyCodeEval pass@1,5,15.28,7.02,8.25,5.45,11.28,54.0,,,Wilcoxon,6.537378396193956e-08
+PEFT (LoRA),DyCodeEval pass@5,5,20.31,10.39,9.92,6.61,13.39,48.8,,,Wilcoxon,4.2127799216659793e-07
+PEFT (LoRA),DyCodeEval any-of-5,5,32.6,19.06,13.54,7.72,19.69,41.5,,,Wilcoxon,4.59441634269646e-05
+PEFT (LoRA),DyCodeEval any-of-5 @ any sample,5,40.16,26.77,13.39,5.51,21.26,33.3,22,5,McNemar,0.0015137195587158203
+Full FT,HumanEval pass@1,5,96.85,65.98,30.87,23.15,39.06,31.9,,,Wilcoxon,1.071780706189131e-09
+Full FT,HumanEval pass@5,5,96.85,68.5,28.35,20.47,36.22,29.3,36,0,McNemar,2.9103830456733704e-11
+Full FT,DyCodeEval pass@1,5,60.25,18.46,41.8,36.0,47.87,69.4,,,Wilcoxon,2.071847041614961e-18
+Full FT,DyCodeEval pass@5,5,64.25,20.79,43.46,37.48,49.61,67.6,,,Wilcoxon,9.457176375146514e-18
+Full FT,DyCodeEval any-of-5,5,80.63,33.39,47.24,39.06,55.43,58.6,,,Wilcoxon,2.4782224935699862e-14
+Full FT,DyCodeEval any-of-5 @ any sample,5,84.25,37.01,47.24,38.58,55.91,56.1,60,0,McNemar,1.734723475976807e-18

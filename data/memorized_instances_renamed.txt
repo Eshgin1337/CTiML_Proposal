@@ -1,0 +1,45 @@
+# Exact copies of the canonical solution after renaming the function to f and its
+# parameters to a, b, c (renamed_dataset/), greedy, 100pct leakage, epoch 200.
+# Listed: tasks whose renamed HumanEval prompt AND at least one renamed DyCodeEval
+# perturbation were still answered with the canonical body, word for word.
+# [orig, pK, ...] = which prompts were copied; (all 6) = original + all 5 perturbations.
+
+SCB-1B full fine-tune: 31 tasks (all 6 copied: 5); copied on the original prompt only: 43
+HumanEval_1:[orig, p1, p4]
+HumanEval_2:[orig, p1, p2, p3, p4, p5] (all 6)
+HumanEval_4:[orig, p1, p2, p3, p4]
+HumanEval_11:[orig, p1, p2, p3]
+HumanEval_12:[orig, p5]
+HumanEval_15:[orig, p2]
+HumanEval_17:[orig, p1, p2, p3, p4, p5] (all 6)
+HumanEval_20:[orig, p1, p5]
+HumanEval_25:[orig, p3]
+HumanEval_29:[orig, p1, p2]
+HumanEval_38:[orig, p1, p2, p3, p4, p5] (all 6)
+HumanEval_40:[orig, p2, p5]
+HumanEval_45:[orig, p2, p3, p5]
+HumanEval_54:[orig, p1, p2, p4]
+HumanEval_61:[orig, p3]
+HumanEval_64:[orig, p4]
+HumanEval_69:[orig, p5]
+HumanEval_71:[orig, p1]
+HumanEval_75:[orig, p1, p2, p3, p4, p5] (all 6)
+HumanEval_79:[orig, p1, p3, p4, p5]
+HumanEval_82:[orig, p2, p3, p4, p5]
+HumanEval_84:[orig, p2, p3]
+HumanEval_89:[orig, p1]
+HumanEval_91:[orig, p1, p3, p4, p5]
+HumanEval_92:[orig, p4]
+HumanEval_97:[orig, p4, p5]
+HumanEval_99:[orig, p5]
+HumanEval_131:[orig, p2, p3, p4, p5]
+HumanEval_133:[orig, p2, p3, p4, p5]
+HumanEval_144:[orig, p1, p2, p3, p4, p5] (all 6)
+HumanEval_157:[orig, p3, p4]
+
+SCB-1B LoRA (PEFT): 5 tasks (all 6 copied: 0); copied on the original prompt only: 24
+HumanEval_2:[orig, p2]
+HumanEval_4:[orig, p3]
+HumanEval_16:[orig, p2, p5]
+HumanEval_27:[orig, p2]
+HumanEval_29:[orig, p2, p4]

@@ -1,0 +1,24 @@
+{
+  "rows": 1524,
+  "prompts_per_condition": 762,
+  "canonical_executions": 1524,
+  "canonical_passed": 1524,
+  "failures": [],
+  "collisions": {
+    "HumanEval_144": {
+      "mapping": {
+        "x": "e",
+        "n": "g"
+      },
+      "letters_already_used": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    }
+  },
+  "docstring_mentions_renamed": 1507,
+  "docstring_mentions_kept": 247,
+  "sha256": "01375fae9a0302ef659a244ed6ad4e99ccd43d29fceb4eb63fb8e34bf6168344"
+}

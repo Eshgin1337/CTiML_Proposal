@@ -1,0 +1,22 @@
+{
+  "alias": "base",
+  "model": "bigcode/starcoderbase-1b",
+  "adapter": null,
+  "dtype": "float16",
+  "device": "cuda",
+  "max_length": 512,
+  "stop_words": [
+    "\nclass",
+    "\ndef",
+    "\n#",
+    "\n@",
+    "\nprint",
+    "\nif",
+    "\n```",
+    "<file_sep>",
+    "<|endoftext|>"
+  ],
+  "inputs_sha256": "01375fae9a0302ef659a244ed6ad4e99ccd43d29fceb4eb63fb8e34bf6168344",
+  "torch": "2.7.1+cu118",
+  "transformers": "5.14.1"
+}

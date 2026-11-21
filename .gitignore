@@ -1,12 +1,8 @@
-# LaTeX build artifacts
-*.aux
-*.bbl
-*.blg
-*.log
-*.out
-*.fls
-*.fdb_latexmk
-*.synctex.gz
-*.toc
-*.brf
+# model checkpoints and job output stay on Newton
+runs/
+logs/*
+!logs/.gitkeep
+results/attribution/
+data/token_probs*/raw/
+__pycache__/
 .DS_Store

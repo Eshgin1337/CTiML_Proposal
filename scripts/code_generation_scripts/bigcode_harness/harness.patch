@@ -1,0 +1,98 @@
+diff --git a/bigcode_eval/tasks/__init__.py b/bigcode_eval/tasks/__init__.py
+index 8162a5f..510dcdf 100644
+--- a/bigcode_eval/tasks/__init__.py
++++ b/bigcode_eval/tasks/__init__.py
+@@ -2,7 +2,7 @@ import inspect
+ from pprint import pprint
+ 
+ from . import (apps, codexglue_code_to_text, codexglue_text_to_text, conala,
+-               concode, ds1000, gsm, humaneval, humanevalplus, humanevalpack,
++               concode, ds1000, dycodeeval, gsm, humaneval, humanevalplus, humanevalpack,
+                instruct_humaneval, instruct_wizard_humaneval, mbpp, mbppplus,
+                multiple, parity, python_bugs, quixbugs, recode, santacoder_fim,
+                studenteval, mercury)
+@@ -16,6 +16,7 @@ TASK_REGISTRY = {
+     "conala": conala.Conala,
+     "concode": concode.Concode,
+     **ds1000.create_all_tasks(),
++    **dycodeeval.create_all_tasks(),
+     **humaneval.create_all_tasks(),
+     **humanevalplus.create_all_tasks(),
+     **humanevalpack.create_all_tasks(),
+diff --git a/bigcode_eval/tasks/humaneval.py b/bigcode_eval/tasks/humaneval.py
+index 0676ef3..7c00ec0 100644
+--- a/bigcode_eval/tasks/humaneval.py
++++ b/bigcode_eval/tasks/humaneval.py
+@@ -9,6 +9,10 @@ Homepage: https://github.com/openai/human-eval
+ """
+ 
+ 
++import gzip
++import json
++from pathlib import Path
++
+ from bigcode_eval.base import Task
+ from bigcode_eval.tasks.custom_metrics.code_eval import compute_code_eval
+ 
+@@ -47,7 +51,7 @@ class GeneralHumanEval(Task):
+ 
+     DATASET_PATH = "openai_humaneval"
+ 
+-    def __init__(self, strip_prompt, k=[1, 10, 100], num_workers=16, timeout=3.0):
++    def __init__(self, strip_prompt, k=[1, 5, 10, 100], num_workers=16, timeout=3.0):
+         super().__init__(
+             stop_words=["\nclass", "\ndef", "\n#", "\n@", "\nprint", "\nif", "\n```", "<file_sep>"],
+             requires_execution=True,
+@@ -56,6 +60,32 @@ class GeneralHumanEval(Task):
+         self.k = k
+         self.num_workers = num_workers
+         self.timeout = timeout
++        if not hasattr(self, "dataset"):
++            self.dataset = {"test": self._load_local_humaneval()}
++
++    @staticmethod
++    def _load_local_humaneval():
++        """Load HumanEval from this project when the HF dataset service is down."""
++        here = Path(__file__).resolve()
++        candidates = [
++            here.parents[3] / "human-eval" / "data" / "HumanEval.jsonl.gz",
++            here.parents[3] / "HumanEval.jsonl",
++            here.parents[2] / "data" / "HumanEval.jsonl.gz",
++            Path.cwd().parent / "human-eval" / "data" / "HumanEval.jsonl.gz",
++            Path.cwd().parent / "HumanEval.jsonl",
++        ]
++        for path in candidates:
++            if not path.exists():
++                continue
++            opener = gzip.open if path.suffix == ".gz" else open
++            with opener(path, "rt", encoding="utf-8") as handle:
++                rows = [json.loads(line) for line in handle if line.strip()]
++            print(f"Loaded local HumanEval dataset from {path}")
++            return rows
++        raise FileNotFoundError(
++            "Could not load HumanEval from Hugging Face or local files. "
++            "Expected ../human-eval/data/HumanEval.jsonl.gz or ../HumanEval.jsonl."
++        )
+ 
+     def get_dataset(self):
+         """Returns dataset for the task or an iterable of any object, that get_prompt can handle"""
+diff --git a/bigcode_eval/tasks/mbpp.py b/bigcode_eval/tasks/mbpp.py
+index ccaf1b5..cfe5dc6 100644
+--- a/bigcode_eval/tasks/mbpp.py
++++ b/bigcode_eval/tasks/mbpp.py
+@@ -28,7 +28,7 @@ class MBPP(Task):
+     answers, generation settings and evaluation methods.
+     """
+ 
+-    DATASET_PATH = "mbpp"
++    DATASET_PATH = "google-research-datasets/mbpp"
+ 
+     def __init__(self):
+         super().__init__(
+@@ -82,5 +82,6 @@ class MBPP(Task):
+         results, _ = compute_code_eval(
+             references=references,
+             predictions=generations,
++            k=[1, 5, 10, 100],
+         )
+         return results

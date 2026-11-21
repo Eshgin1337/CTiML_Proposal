@@ -1,0 +1,10 @@
+{
+  "protocol": "minimum_cost_first5_mutations_v1",
+  "eligible_original_problems": 127,
+  "excluded_original_problems_fewer_than_5_mutations": 21,
+  "selected_mutations": 635,
+  "successful_mutations": 154,
+  "mutation_pass_rate": 0.24251968503937008,
+  "solved_original_problems": 42,
+  "macro_DivPass@5": 0.33070866141732286
+}

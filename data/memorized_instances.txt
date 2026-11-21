@@ -1,0 +1,8 @@
+# Exact canonical-body copies on DyCodeEval perturbations (greedy, 100pct, LoRA epoch 200).
+# Tasks restricted to: base fails original + all 5 perturbations; LoRA passes 1-4 of 5 perturbations.
+
+SCB:1B
+HumanEval_3:[p2, p4], HumanEval_38:[p1, p3, p5], HumanEval_40:[p3], HumanEval_41:[p4]
+
+SCB:15B
+HumanEval_4:[p4], HumanEval_6:[p2, p5], HumanEval_20:[p1, p4], HumanEval_33:[p5], HumanEval_38:[p4], HumanEval_41:[p2, p4], HumanEval_59:[p2, p3, p5], HumanEval_64:[p1, p4], HumanEval_82:[p4], HumanEval_93:[p1], HumanEval_155:[p2, p4]

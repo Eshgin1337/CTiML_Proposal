@@ -1,0 +1,10 @@
+model,benchmark,pass@1 original,pass@1 renamed,pass@1 drop,pass@5 original,pass@5 renamed,pass@5 drop
+Full FT,HumanEval,96.85,65.98,30.87,96.85,68.5,28.35
+Full FT,DyCodeEval,60.25,18.46,41.8,64.25,20.79,43.46
+Full FT,DyCodeEval any-of-5,80.63,33.39,47.24,84.25,37.01,47.24
+PEFT (LoRA),HumanEval,78.74,40.47,38.27,84.25,50.39,33.86
+PEFT (LoRA),DyCodeEval,15.28,7.02,8.25,20.31,10.39,9.92
+PEFT (LoRA),DyCodeEval any-of-5,32.6,19.06,13.54,40.16,26.77,13.39
+Base,HumanEval,12.91,10.71,2.2,17.32,15.75,1.57
+Base,DyCodeEval,8.35,4.57,3.78,12.6,8.03,4.57
+Base,DyCodeEval any-of-5,14.49,11.34,3.15,20.47,16.54,3.94
