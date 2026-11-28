@@ -3,6 +3,7 @@ runs/
 logs/*
 !logs/.gitkeep
 results/attribution/
+results/attention/raw/
 data/token_probs*/raw/
 __pycache__/
 .DS_Store
