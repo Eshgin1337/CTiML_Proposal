@@ -2,9 +2,11 @@
 
 For every row of a token-probability inputs file (default: data/token_probs_renamed, i.e. 127 tasks x
 {HumanEval original + 5 DyCodeEval rewrites} x {original names, renamed} = 1524 rows), prompt + canonical
-body is teacher-forced once with output_attentions=True (eager attention; a LoRA adapter is merged first).
-Prompt and body are tokenized separately and concatenated, so the prompt tokens are exactly the ones the
-model sees at generation time and every token lies wholly in the prompt or wholly in the body.
+body (`text`) is tokenized as one string, as in training, and teacher-forced once with output_attentions=True
+(eager attention; a LoRA adapter is merged first). The prompt's trailing newline merges with the body's
+indentation into one token ("\n   "); that token is the first one the model produces, so it counts as a
+solution token, and prompt tokens are those ending at or before `boundary`. (Tokenizing prompt and body
+separately instead splits it into "\n" + "   ", a pair the model never saw, costing ~-5 logprob.)
 
 Per layer l and head h, A[l, h, p] = mean over solution tokens s of attention(s -> p), for prompt tokens p.
   attn           mean of A over layers and heads, normalized to sum to 1 over the prompt
@@ -163,20 +165,31 @@ def load_model(args):
     return model.to(args.device).eval()
 
 
-def prompt_attention(model, prompt_ids, solution_ids, device):
-    """Teacher-force prompt + solution once. Returns per-head attention (L, H, P) from the solution
-    tokens onto the prompt tokens (mean over solution tokens) and the mean solution-token log-prob."""
+def split_tokens(offsets, boundary):
+    """(n_prompt, first_body): tokens [0, n_prompt) end at or before `boundary` and are the prompt;
+    tokens [n_prompt, T) are the solution (attention queries), including a token straddling the
+    boundary; tokens [first_body, T) start at or after it and are scored for log-prob, as in
+    score_token_probs.py."""
+    n_prompt = sum(1 for _, e in offsets if e <= boundary)
+    first_body = next(i for i, (s, _) in enumerate(offsets) if s >= boundary)
+    if any(e > boundary for _, e in offsets[:n_prompt]) or not 0 < n_prompt <= first_body < len(offsets):
+        raise SystemExit(f"FATAL: unexpected tokenization around the prompt/solution boundary: {offsets}")
+    return n_prompt, first_body
+
+
+def prompt_attention(model, ids, n_prompt, first_body, device):
+    """Teacher-force the whole text once. Returns per-head attention (L, H, P) from the solution
+    tokens onto the prompt tokens (mean over solution tokens) and the mean body-token log-prob."""
     import torch
 
-    ids = torch.tensor([prompt_ids + solution_ids], device=device)
-    n_prompt = len(prompt_ids)
+    ids = torch.tensor([ids], device=device)
     with torch.no_grad():
         out = model(input_ids=ids, output_attentions=True, use_cache=False)
         if not out.attentions or out.attentions[0] is None:
             raise SystemExit("FATAL: model returned no attention weights (needs attn_implementation='eager')")
         per_head = torch.stack([a[0, :, n_prompt:, :n_prompt].float().mean(1) for a in out.attentions])
-        logp = torch.log_softmax(out.logits[0, n_prompt - 1:-1].float(), dim=-1)
-        sol_lp = logp.gather(1, ids[0, n_prompt:, None])[:, 0].mean().item()
+        logp = torch.log_softmax(out.logits[0, first_body - 1:-1].float(), dim=-1)
+        sol_lp = logp.gather(1, ids[0, first_body:, None])[:, 0].mean().item()
     return per_head.cpu().numpy(), sol_lp
 
 
@@ -195,7 +208,7 @@ def write_regions_csv(jsonl_path, csv_path):
     """One row per input row: share of attention per region + top-10 tokens (rebuilt from the jsonl)."""
     fields = ["id", "task", "benchmark", "variant", "condition"] + REGIONS + ["first_token_share",
                                                                              "solution_logprob_mean", "top10"]
-    with gzip.open(jsonl_path, "rt") as f, open(csv_path, "w", newline="", encoding="utf-8") as g:
+    with gzip.open(jsonl_path, "rt", encoding="utf-8") as f, open(csv_path, "w", newline="", encoding="utf-8") as g:
         w = csv.DictWriter(g, fieldnames=fields)
         w.writeheader()
         for line in f:
@@ -240,18 +253,20 @@ def main():
     out = args.out_dir / f"{args.alias}.jsonl.gz"
     done = set()
     if out.exists():
-        done = {json.loads(l)["id"] for l in gzip.open(out, "rt")}
+        done = {json.loads(l)["id"] for l in gzip.open(out, "rt", encoding="utf-8")}
     todo = [r for r in rows if r["id"] not in done]
     print(f"{len(rows)} rows, {len(done)} done, {len(todo)} to extract", flush=True)
 
     started = time.time()
-    with gzip.open(out, "at") as f:
+    with gzip.open(out, "at", encoding="utf-8") as f:
         for n, row in enumerate(todo, 1):
-            prompt = row["prompt"]
-            enc = tok(prompt, add_special_tokens=False, return_offsets_mapping=True)
-            sol_ids = tok(row["solution"], add_special_tokens=False)["input_ids"]
-            offsets = [tuple(o) for o in enc["offset_mapping"]]
-            per_head, sol_lp = prompt_attention(model, enc["input_ids"], sol_ids, args.device)
+            prompt, text, boundary = row["prompt"], row["prompt"] + row["solution"], len(row["prompt"])
+            enc = tok(text, add_special_tokens=False, return_offsets_mapping=True)
+            if tok.decode(enc["input_ids"]) != text:
+                raise SystemExit(f"FATAL: tokenizer round-trip failed for {row['id']}")
+            n_prompt, first_body = split_tokens([tuple(o) for o in enc["offset_mapping"]], boundary)
+            offsets = [tuple(o) for o in enc["offset_mapping"][:n_prompt]]
+            per_head, sol_lp = prompt_attention(model, enc["input_ids"], n_prompt, first_body, args.device)
             if raw_dir:
                 np.save(raw_dir / f"{row['id']}.npy", per_head.astype(np.float16))
             attn, by_depth = summarize_heads(per_head)
@@ -261,7 +276,7 @@ def main():
                    "region": token_regions(offsets, char_regions(prompt, row["entry_point"]), prompt),
                    "attn": [round(float(v), 5) for v in attn],
                    "attn_by_depth": [[round(float(v), 5) for v in q] for q in by_depth],
-                   "n_solution_tokens": len(sol_ids), "solution_logprob_mean": round(sol_lp, 4)}
+                   "n_solution_tokens": len(enc["input_ids"]) - n_prompt, "solution_logprob_mean": round(sol_lp, 4)}
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             f.flush()
             if n % 50 == 0 or n == len(todo):
@@ -276,7 +291,8 @@ def main():
             "depth_quartiles": [q.tolist() for q in np.array_split(np.arange(cfg.num_hidden_layers), N_DEPTH)],
             "attention": "mean over solution tokens of attention onto each prompt token; attn = mean over "
                          "layers and heads, normalized over the prompt",
-            "tokenization": "prompt and solution tokenized separately (no special tokens), then concatenated",
+            "tokenization": "prompt + solution tokenized as one string (no special tokens); prompt tokens end at "
+                            "or before the boundary, a token straddling it counts as solution",
             "regions": REGIONS, "dtype": args.dtype, "rows": len(rows),
             "raw_dir": str(raw_dir) if raw_dir else None,
             "inputs": str(args.inputs), "inputs_sha256": hashlib.sha256(args.inputs.read_bytes()).hexdigest(),
