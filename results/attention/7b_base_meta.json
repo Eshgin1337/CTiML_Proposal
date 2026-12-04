@@ -1,0 +1,23 @@
+{
+  "alias": "7b_base",
+  "model": "bigcode/starcoderbase-7b",
+  "adapter": null,
+  "epoch": 0,
+  "layers": 42,
+  "heads": 32,
+  "depth_buckets": 4,
+  "dtype": "bfloat16",
+  "n_rows": 1524,
+  "date": "2026-12-01T14:23:19",
+  "script_git_commit": "ba33004ab1370aa90967f64e5d1d72236c86a06f",
+  "script": "scripts/attribution_scripts/extract_attention.py",
+  "regions": [
+    "name",
+    "params",
+    "types",
+    "docstring",
+    "examples",
+    "imports",
+    "other"
+  ]
+}

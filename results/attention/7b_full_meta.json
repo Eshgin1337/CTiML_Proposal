@@ -1,0 +1,23 @@
+{
+  "alias": "7b_full",
+  "model": "/lustre/fs1/home/os084369/CTiML/runs/starcoderbase_7b_full_finetune/100pct/milestones/epoch_200_model",
+  "adapter": null,
+  "epoch": 200,
+  "layers": 42,
+  "heads": 32,
+  "depth_buckets": 4,
+  "dtype": "bfloat16",
+  "n_rows": 1524,
+  "date": "2026-12-01T20:09:11",
+  "script_git_commit": "ba33004ab1370aa90967f64e5d1d72236c86a06f",
+  "script": "scripts/attribution_scripts/extract_attention.py",
+  "regions": [
+    "name",
+    "params",
+    "types",
+    "docstring",
+    "examples",
+    "imports",
+    "other"
+  ]
+}
