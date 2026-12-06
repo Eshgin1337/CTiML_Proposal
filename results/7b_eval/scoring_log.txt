@@ -1,0 +1,197 @@
+subset: 127 eligible problems
+
+025pct/epoch_000: MISSING generations_humaneval.json, skipping
+025pct/epoch_005: MISSING generations_humaneval.json, skipping
+025pct/epoch_010: MISSING generations_humaneval.json, skipping
+025pct/epoch_020: MISSING generations_humaneval.json, skipping
+025pct/epoch_030: MISSING generations_humaneval.json, skipping
+025pct/epoch_050: MISSING generations_humaneval.json, skipping
+025pct/epoch_100: MISSING generations_humaneval.json, skipping
+025pct/epoch_150: MISSING generations_humaneval.json, skipping
+025pct/epoch_200: MISSING generations_humaneval.json, skipping
+050pct/epoch_000: MISSING generations_humaneval.json, skipping
+050pct/epoch_005: MISSING generations_humaneval.json, skipping
+050pct/epoch_010: MISSING generations_humaneval.json, skipping
+050pct/epoch_020: MISSING generations_humaneval.json, skipping
+050pct/epoch_030: MISSING generations_humaneval.json, skipping
+050pct/epoch_050: MISSING generations_humaneval.json, skipping
+050pct/epoch_100: MISSING generations_humaneval.json, skipping
+050pct/epoch_150: MISSING generations_humaneval.json, skipping
+050pct/epoch_200: MISSING generations_humaneval.json, skipping
+075pct/epoch_000: MISSING generations_humaneval.json, skipping
+075pct/epoch_005: MISSING generations_humaneval.json, skipping
+075pct/epoch_010: MISSING generations_humaneval.json, skipping
+075pct/epoch_020: MISSING generations_humaneval.json, skipping
+075pct/epoch_030: MISSING generations_humaneval.json, skipping
+075pct/epoch_050: MISSING generations_humaneval.json, skipping
+075pct/epoch_100: MISSING generations_humaneval.json, skipping
+075pct/epoch_150: MISSING generations_humaneval.json, skipping
+075pct/epoch_200: MISSING generations_humaneval.json, skipping
+100pct/epoch_000: full164 pass@1=0.3110 pass@5=0.3110 | subset127 pass@1=0.2913 pass@5=0.2913
+100pct/epoch_005: full164 pass@1=0.8110 pass@5=0.8110 | subset127 pass@1=0.7874 pass@5=0.7874
+100pct/epoch_010: full164 pass@1=0.8415 pass@5=0.8415 | subset127 pass@1=0.8661 pass@5=0.8661
+100pct/epoch_020: full164 pass@1=0.9451 pass@5=0.9451 | subset127 pass@1=0.9449 pass@5=0.9449
+100pct/epoch_030: full164 pass@1=0.9512 pass@5=0.9512 | subset127 pass@1=0.9449 pass@5=0.9449
+100pct/epoch_050: full164 pass@1=0.9817 pass@5=0.9817 | subset127 pass@1=0.9764 pass@5=0.9764
+100pct/epoch_100: full164 pass@1=0.9817 pass@5=0.9817 | subset127 pass@1=0.9843 pass@5=0.9843
+100pct/epoch_150: full164 pass@1=0.9878 pass@5=0.9878 | subset127 pass@1=0.9843 pass@5=0.9843
+100pct/epoch_200: full164 pass@1=0.9817 pass@5=0.9817 | subset127 pass@1=0.9764 pass@5=0.9764
+
+cache written to runs/starcoderbase_7b_full_finetune/humaneval_per_problem_cache_bigcode_humaneval_greedy.json
+skip (already scored): runs/starcoderbase_7b_dycodeeval_exact_overfit/100pct/evaluations/epoch_000/bigcode_dycodeeval_greedy
+skip (already scored): runs/starcoderbase_7b_dycodeeval_exact_overfit/100pct/evaluations/epoch_005/bigcode_dycodeeval_greedy
+skip (already scored): runs/starcoderbase_7b_dycodeeval_exact_overfit/100pct/evaluations/epoch_010/bigcode_dycodeeval_greedy
+skip (already scored): runs/starcoderbase_7b_dycodeeval_exact_overfit/100pct/evaluations/epoch_020/bigcode_dycodeeval_greedy
+scoring: runs/starcoderbase_7b_dycodeeval_exact_overfit/100pct/evaluations/epoch_030/bigcode_dycodeeval_greedy
+  "solved_original_problems": 64,
+  "macro_DivPass@5": 0.5039370078740157
+}
+scoring: runs/starcoderbase_7b_dycodeeval_exact_overfit/100pct/evaluations/epoch_050/bigcode_dycodeeval_greedy
+  "solved_original_problems": 61,
+  "macro_DivPass@5": 0.48031496062992124
+}
+scoring: runs/starcoderbase_7b_dycodeeval_exact_overfit/100pct/evaluations/epoch_100/bigcode_dycodeeval_greedy
+  "solved_original_problems": 64,
+  "macro_DivPass@5": 0.5039370078740157
+}
+scoring: runs/starcoderbase_7b_dycodeeval_exact_overfit/100pct/evaluations/epoch_150/bigcode_dycodeeval_greedy
+  "solved_original_problems": 67,
+  "macro_DivPass@5": 0.5275590551181102
+}
+scoring: runs/starcoderbase_7b_dycodeeval_exact_overfit/100pct/evaluations/epoch_200/bigcode_dycodeeval_greedy
+  "solved_original_problems": 69,
+  "macro_DivPass@5": 0.5433070866141733
+}
+scored 5 checkpoints under runs/starcoderbase_7b_dycodeeval_exact_overfit/bigcode_dycodeeval_greedy
+scoring: runs/starcoderbase_7b_full_finetune/100pct/evaluations/epoch_000/bigcode_dycodeeval_greedy
+  "solved_original_problems": 34,
+  "macro_DivPass@5": 0.2677165354330709
+}
+scoring: runs/starcoderbase_7b_full_finetune/100pct/evaluations/epoch_005/bigcode_dycodeeval_greedy
+  "solved_original_problems": 99,
+  "macro_DivPass@5": 0.7795275590551181
+}
+scoring: runs/starcoderbase_7b_full_finetune/100pct/evaluations/epoch_010/bigcode_dycodeeval_greedy
+  "solved_original_problems": 103,
+  "macro_DivPass@5": 0.8110236220472441
+}
+scoring: runs/starcoderbase_7b_full_finetune/100pct/evaluations/epoch_015/bigcode_dycodeeval_greedy
+  "solved_original_problems": 106,
+  "macro_DivPass@5": 0.8346456692913385
+}
+scoring: runs/starcoderbase_7b_full_finetune/100pct/evaluations/epoch_020/bigcode_dycodeeval_greedy
+  "solved_original_problems": 107,
+  "macro_DivPass@5": 0.84251968503937
+}
+scoring: runs/starcoderbase_7b_full_finetune/100pct/evaluations/epoch_030/bigcode_dycodeeval_greedy
+  "solved_original_problems": 106,
+  "macro_DivPass@5": 0.8346456692913385
+}
+scoring: runs/starcoderbase_7b_full_finetune/100pct/evaluations/epoch_050/bigcode_dycodeeval_greedy
+  "solved_original_problems": 116,
+  "macro_DivPass@5": 0.9133858267716536
+}
+scoring: runs/starcoderbase_7b_full_finetune/100pct/evaluations/epoch_100/bigcode_dycodeeval_greedy
+  "solved_original_problems": 117,
+  "macro_DivPass@5": 0.9212598425196851
+}
+scoring: runs/starcoderbase_7b_full_finetune/100pct/evaluations/epoch_150/bigcode_dycodeeval_greedy
+  "solved_original_problems": 120,
+  "macro_DivPass@5": 0.9448818897637795
+}
+scoring: runs/starcoderbase_7b_full_finetune/100pct/evaluations/epoch_200/bigcode_dycodeeval_greedy
+  "solved_original_problems": 99,
+  "macro_DivPass@5": 0.7795275590551181
+}
+scored 10 checkpoints under runs/starcoderbase_7b_full_finetune/bigcode_dycodeeval_greedy
+
+7B LoRA  (greedy, HumanEval restricted to 127 DyCodeEval-eligible problems)
+
+   frac  epoch  HumanEval  DyCodeEval  gap (pp)
+------------------------------------------------
+
+
+
+ 100pct    000     0.2913      0.1953      +9.6
+ 100pct    005     0.3386      0.2677      +7.1
+ 100pct    010     0.4016      0.3024      +9.9
+ 100pct    020     0.5669      0.3039     +26.3
+ 100pct    030     0.7087      0.2866     +42.2
+ 100pct    050     0.8583      0.2646     +59.4
+ 100pct    100     0.9449      0.2913     +65.4
+ 100pct    150     0.9685      0.3134     +65.5
+ 100pct    200     0.9764      0.3087     +66.8
+
+
+7B full FT  (greedy, HumanEval restricted to 127 DyCodeEval-eligible problems)
+
+   frac  epoch  HumanEval  DyCodeEval  gap (pp)
+------------------------------------------------
+
+
+
+ 100pct    000     0.2913      0.1953      +9.6
+ 100pct    005     0.7874      0.5228     +26.5
+ 100pct    010     0.8661      0.6031     +26.3
+ 100pct    015         --      0.6299        --
+ 100pct    020     0.9449      0.6425     +30.2
+ 100pct    030     0.9449      0.6772     +26.8
+ 100pct    050     0.9764      0.7402     +23.6
+ 100pct    100     0.9843      0.7622     +22.2
+ 100pct    150     0.9843      0.8031     +18.1
+ 100pct    200     0.9764      0.5480     +42.8
+
+samples per prompt: {'7b_100pct_ep200_base': 1, '7b_100pct_ep200_full': 1, '7b_100pct_ep200_lora': 1, 'base': 1, 'full': 1, 'lora': 1}
+9144 unique generations from ['7b_100pct_ep200_base', '7b_100pct_ep200_full', '7b_100pct_ep200_lora', 'base', 'full', 'lora']; corrupt lines skipped: 0; duplicate ids that disagree: 0 []
+               model     prompt condition  prompts  samples_per_prompt  pass@1 pass@5  verbatim_prompts   n  pass_rate  verbatim  mean_edit_similarity  truncated  matches_harness passed_source_tests
+7b_100pct_ep200_base DyCodeEval  original      635                   1  0.1953   None                 9 635     0.1953         9                0.4242         73              NaN                None
+7b_100pct_ep200_base DyCodeEval   renamed      635                   1  0.1512   None                15 635     0.1512        15                0.3478         55              NaN                None
+7b_100pct_ep200_base  HumanEval  original      127                   1  0.2913   None                 3 127     0.2913         3                0.5054          4              NaN                None
+7b_100pct_ep200_base  HumanEval   renamed      127                   1  0.2598   None                 3 127     0.2598         3                0.4520          6              NaN                None
+7b_100pct_ep200_full DyCodeEval  original      635                   1  0.5480   None               302 635     0.5480       302                0.7529         38              NaN                None
+7b_100pct_ep200_full DyCodeEval   renamed      635                   1  0.2866   None               132 635     0.2866       132                0.5743         59              NaN                None
+7b_100pct_ep200_full  HumanEval  original      127                   1  0.9764   None               124 127     0.9764       124                0.9975          0              NaN                None
+7b_100pct_ep200_full  HumanEval   renamed      127                   1  0.8268   None                96 127     0.8268        96                0.9627          0              NaN                None
+7b_100pct_ep200_lora DyCodeEval  original      635                   1  0.3087   None                88 635     0.3087        88                0.6024         12              NaN                None
+7b_100pct_ep200_lora DyCodeEval   renamed      635                   1  0.1921   None                20 635     0.1921        20                0.5099          6              NaN                None
+7b_100pct_ep200_lora  HumanEval  original      127                   1  0.9764   None               119 127     0.9764       119                0.9955          2              NaN                None
+7b_100pct_ep200_lora  HumanEval   renamed      127                   1  0.7874   None                58 127     0.7874        58                0.8979          2              NaN                None
+                base DyCodeEval  original      635                   1  0.0866   None                 3 635     0.0866         3                0.3254        154           0.9685                None
+                base DyCodeEval   renamed      635                   1  0.0457   None                 3 635     0.0457         3                0.2413        104              NaN                None
+                base  HumanEval  original      127                   1  0.1339   None                 0 127     0.1339         0                0.4352         15           1.0000                None
+                base  HumanEval   renamed      127                   1  0.0945   None                 1 127     0.0945         1                0.4144         17              NaN                None
+                full DyCodeEval  original      635                   1  0.6079   None               357 635     0.6079       357                0.8363          9           0.9953                None
+                full DyCodeEval   renamed      635                   1  0.1843   None                85 635     0.1843        85                0.6148          4              NaN                None
+                full  HumanEval  original      127                   1  0.9685   None               123 127     0.9685       123                0.9962          0           1.0000                None
+                full  HumanEval   renamed      127                   1  0.6535   None                74 127     0.6535        74                0.9589          0              NaN                None
+                lora DyCodeEval  original      635                   1  0.1575   None                52 635     0.1575        52                0.5435         22           1.0000                None
+                lora DyCodeEval   renamed      635                   1  0.0772   None                 8 635     0.0772         8                0.4523         23              NaN                None
+                lora  HumanEval  original      127                   1  0.7874   None                72 127     0.7874        72                0.9289          2           1.0000                None
+                lora  HumanEval   renamed      127                   1  0.4094   None                29 127     0.4094        29                0.7713          2              NaN                None
+
+HumanEval pass@1  (1 sample/prompt)
+  Base          13.4 ->   9.4  drop   3.9 pp [0.8, 7.9]  lost 5 gained 0  McNemar p=0.062
+  PEFT (LoRA)   78.7 ->  40.9  drop  37.8 pp [29.1, 46.5]  lost 50 gained 2  McNemar p=6.1e-13
+  Full FT       96.8 ->  65.3  drop  31.5 pp [23.6, 39.4]  lost 40 gained 0  McNemar p=1.8e-12
+
+DyCodeEval pass@1  (1 sample/prompt)
+  Base           8.7 ->   4.6  drop   4.1 pp [1.3, 7.2]  Wilcoxon p=0.0058
+  PEFT (LoRA)   15.8 ->   7.7  drop   8.0 pp [5.0, 11.2]  Wilcoxon p=2.3e-06
+  Full FT       60.8 ->  18.4  drop  42.4 pp [36.4, 48.5]  Wilcoxon p=5e-17
+
+DyCodeEval any-of-5  (1 sample/prompt)
+  Base          15.8 ->  11.0  drop   4.7 pp [-0.8, 10.2]  lost 9 gained 3  McNemar p=0.15
+  PEFT (LoRA)   33.1 ->  19.7  drop  13.4 pp [6.3, 20.5]  lost 21 gained 4  McNemar p=0.00091
+  Full FT       81.9 ->  33.9  drop  48.0 pp [39.4, 56.7]  lost 61 gained 0  McNemar p=8.7e-19
+
+wrote data/renamed_codegen/accuracy_decrease.csv
+8382 pairs, 4898 unique non-empty (candidate, reference) pairs to score with edit
+Traceback (most recent call last):
+  File "/lustre/fs1/home/os084369/CTiML/scripts/codegen_evaluation_scripts/score_renamed_divergence.py", line 132, in <module>
+    main()
+  File "/lustre/fs1/home/os084369/CTiML/scripts/codegen_evaluation_scripts/score_renamed_divergence.py", line 80, in main
+    scores = score_edit(unique) if args.metric == "edit" else score_codebert(unique, args.device, args.batch_size)
+             ^^^^^^^^^^^^^^^^^^
+  File "/lustre/fs1/home/os084369/CTiML/scripts/codegen_evaluation_scripts/build_contaminated_solution_similarity.py", line 89, in score_edit
+    from thefuzz import fuzz
+ModuleNotFoundError: No module named 'thefuzz'
