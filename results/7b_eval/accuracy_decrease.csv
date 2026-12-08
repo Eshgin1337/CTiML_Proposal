@@ -1,0 +1,10 @@
+model,metric,samples_per_prompt,original_%,renamed_%,drop_pp,ci95_low,ci95_high,relative_drop_%,tasks_lost,tasks_gained,test,p
+Base,HumanEval pass@1,1,13.39,9.45,3.94,0.79,7.87,29.4,5,0,McNemar,0.0625
+Base,DyCodeEval pass@1,1,8.66,4.57,4.09,1.26,7.24,47.3,,,Wilcoxon,0.0057641472465876755
+Base,DyCodeEval any-of-5,1,15.75,11.02,4.72,-0.79,10.24,30.0,9,3,McNemar,0.14599609375
+PEFT (LoRA),HumanEval pass@1,1,78.74,40.94,37.8,29.13,46.46,48.0,50,2,McNemar,6.123990203832363e-13
+PEFT (LoRA),DyCodeEval pass@1,1,15.75,7.72,8.03,5.04,11.18,51.0,,,Wilcoxon,2.318822425775039e-06
+PEFT (LoRA),DyCodeEval any-of-5,1,33.07,19.69,13.39,6.3,20.47,40.5,21,4,McNemar,0.0009105205535888672
+Full FT,HumanEval pass@1,1,96.85,65.35,31.5,23.62,39.39,32.5,40,0,McNemar,1.8189894035458565e-12
+Full FT,DyCodeEval pass@1,1,60.79,18.43,42.36,36.38,48.5,69.7,,,Wilcoxon,4.992476899625538e-17
+Full FT,DyCodeEval any-of-5,1,81.89,33.86,48.03,39.37,56.69,58.7,61,0,McNemar,8.673617379884035e-19
