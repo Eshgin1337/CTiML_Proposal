@@ -1,0 +1,289 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[pagenumbers]{cvpr}
+\usepackage{microtype}
+\usepackage{stfloats}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{243847}
+\definecolor{teal}{HTML}{156B71}
+\definecolor{lightteal}{HTML}{EBF4F3}
+\definecolor{lightgray}{HTML}{F1F3F5}
+\usepackage[breaklinks,colorlinks,allcolors=teal]{hyperref}
+\hypersetup{pdftitle={Not All Perturbations Decontaminate: Classifying Effective vs. Leaky Problem Rewrites in Dynamic Code Benchmarks},pdfauthor={Eshgin Hasanov, Osama Altarawneh, and Hongjie Tian}}
+\def\confName{CVPR}\def\confYear{2027}
+\title{Not All Perturbations Decontaminate: Classifying Effective vs. Leaky\\Problem Rewrites in Dynamic Code Benchmarks}
+\author{Eshgin Hasanov \qquad Osama Altarawneh \qquad Hongjie Tian\\
+Department of Computer Science, University of Central Florida}
+\begin{document}
+\maketitle
+\begin{abstract}
+\upshape
+HumanEval and MBPP evaluate large language models (LLMs) by running generated code against tests. Because the problems and reference solutions are public, models may have seen both during training. Dynamic benchmarks address this concern by rewriting the problem description while preserving the computation. We test how well this works under controlled exposure by fine-tuning code models on original HumanEval programs and evaluating them on unseen rewrites. Attention to identifiers in the original prompts motivated us to rename the function and its parameters. Renaming reduces exact copying beyond rewriting the description alone under both low-rank and full fine-tuning. Removing descriptive names can also make a problem harder to solve. To distinguish rewrites that still produce a copy from those that break recall, we score the known solution under each wording. Its probability helps predict copying even across different descriptions of the same task.
+
+\end{abstract}
+
+\begin{figure*}[b]
+\centering
+\begingroup
+\setlength{\fboxsep}{6pt}
+\newcommand{\promptpair}[3]{%
+\begin{minipage}[t]{.482\textwidth}
+{\large\sffamily\bfseries #1}\par\vspace{3pt}
+{\small\fontencoding{T1}\fontfamily{pcr}\selectfont\detokenize{def how_many_times(string: str,}\par
+\hspace*{2em}substring: str) -> int:}\par\vspace{4pt}
+\colorbox{#2}{\parbox[t][3.3\baselineskip][c]{\dimexpr\linewidth-2\fboxsep\relax}{\small\raggedright #3}}
+\end{minipage}}
+\promptpair{Original (HumanEval/18)}{lightgray}{Find how many times a given substring can be found in the original string. Count overlapping cases.}\hfill
+\promptpair{Perturbed (DyCodeEval)}{lightteal}{In a content moderation system, count how often a flagged phrase appears in a social media post, including overlapping occurrences.}
+\par\vspace{5pt}
+\noindent\begin{minipage}{\linewidth}
+{\small\sffamily\bfseries HumanEval reference body, reproduced exactly by the fully fine-tuned 1B model for the perturbed prompt}\par
+\small
+\begin{verbatim}
+times = 0
+
+for i in range(len(string) - len(substring) + 1):
+    if string[i:i+len(substring)] == substring:
+        times += 1
+
+return times
+\end{verbatim}
+\end{minipage}
+\endgroup
+\caption{Two prompts for HumanEval/18 with shortened descriptions. The function signature is part of each input. The implementation underneath is the model's output for the perturbed prompt.}
+\label{ex:copied-body}
+\end{figure*}
+
+\section{Introduction}
+HumanEval~\cite{humaneval} and MBPP~\cite{mbpp} evaluate code generation by asking a large language model (LLM) to implement a Python function and checking its solution against a test suite. This evaluation assumes that the model is solving the problem from its specification. However, both the problem statements and their reference solutions are publicly available. If a model has encountered them during training, it can pass the same tests by recalling the reference solution. This form of benchmark contamination makes it difficult to determine how much of a model's performance comes from solving unfamiliar problems.
+
+Existing work addresses contamination by changing the problems presented at evaluation time. LiveCodeBench collects newly released programming problems so that evaluators can select tasks published after a model's training cutoff~\cite{livecodebench}. Programming Problem Merging (PPM) adds an operation to an existing task to construct a new problem~\cite{ppm}. DyCodeEval takes a different approach. It rewrites the problem in a new scenario while preserving the computation, so the original solution and tests still apply~\cite{dycodeeval}. The premise is that a model which learned a solution from the original wording should have difficulty recalling it from the new description.
+
+The HumanEval/18 example in Fig.~\ref{ex:copied-body} pairs the original prompt with a perturbation (descriptions shortened)~\cite{humaneval,dycodeeval}. DyCodeEval describes counting overlapping substrings as finding flagged phrases in a social media post. The function description changes, but the model still sees the same function name and parameters. The code beneath the prompts is the reference solution the model saw during fine-tuning. Given the perturbed prompt, it generates that body verbatim. Which parts of a rewritten prompt allow the model to recall its solution, and can we identify such rewrites before it generates code?
+
+DyCodeEval provides perturbations for only HumanEval and MBPP~\cite{dyrepo}. In HumanEval, the input includes both code (the function signature) and natural language (the function description). We can therefore compare attention to the two parts and measure how accuracy and copying change when we rewrite the scenario, rename identifiers consistently across the prompt, or do both. An MBPP problem statement contains only the natural-language description, so it offers no function signature for this comparison~\cite{mbpp,mbpprepo}. In addition, only 125 of its 500 test problems have the five distinct rewrites required by our experiment in the release we use~\cite{dydata}.
+
+We fine-tune StarCoderBase, a code generation model, on the original HumanEval programs and evaluate it on rewrites that were excluded from fine-tuning~\cite{starcoder}. We make two contributions.
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{Separating code from description.} We measure attention to names and prose in the original prompts. This motivates a paired experiment in which we rename identifiers, rewrite the description, or change both. We compare the resulting programs with the reference under each naming convention.
+\item \textbf{A classifier for leaky rewrites.} We label each rewrite by whether it elicits the reference body from the exposed model. We compare signals available before generation, including wording overlap, attention, and the probability that the model assigns to the known solution.
+\end{itemize}
+
+Accuracy on rewritten problems rises more under full fine-tuning than under low-rank adaptation (Fig.~\ref{fig:epochs}). Comparing the generated code with the reference shows that the fully fine-tuned model often copies the same implementation across different descriptions. Consistently renaming the function and its parameters reduces exact copying under both low-rank and full fine-tuning. Renaming also reduces copying when we repeat the experiment with a larger model. Even when two rewrites asked for the same thing, the model sometimes copied the original code for one wording and wrote a different solution for the other. The scores that use the probability of the original code predict this difference more reliably than wording similarity or attention alone.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.83\textwidth]{checkpoints_1b.pdf}
+\caption{Accuracy of StarCoderBase-1B during training on all original HumanEval programs. Each point is a saved checkpoint. Blue gives the percentage of 127 original tasks solved, orange the percentage of 635 rewrites solved, and green the percentage of tasks solved under at least one of their five rewrites. All prompts retain the original identifiers.}
+\label{fig:epochs}
+\end{figure*}
+
+\section{Related work}
+HumanEval and MBPP allow different implementations of a task to be evaluated against the same tests~\cite{humaneval,mbpp}. Once the tasks and solutions are public, however, it becomes difficult to establish whether a later model encountered them during training. LiveCodeBench addresses this concern by collecting dated programming problems so that evaluators can select tasks published after a model's training cutoff~\cite{livecodebench}. This gives an evaluator fresh problems, but leaves open what a model would do if it encountered a familiar problem in a different form.
+
+Several benchmarks approach that question by modifying existing tasks. PPM adds an operation to the original computation~\cite{ppm}, and EvoEval uses language models to change task requirements~\cite{evoeval}. In both cases, a change in accuracy can reflect the difficulty of the new requirement. DyCodeEval preserves the computation and rewrites the setting, so the original reference solution and tests still apply~\cite{dycodeeval,dyrepo}. This property lets us compare different descriptions of the same task and ask which ones still elicit the implementation seen during training.
+
+Prior work also uses model probabilities to study training exposure. Min-K\% Prob, for example, scores a text using the tokens to which the model assigns the lowest probabilities~\cite{mink}. In our experiments we know which solutions were included in fine-tuning. We hold each solution fixed and measure how its probability changes across prompts. We compare mean solution log probability with a Min-K\%-style score restricted to the least probable solution tokens, as well as with wording overlap, attention, and similarity between descriptions. Since contextual embeddings can be similar even for unrelated inputs~\cite{ethayarajh}, we include unrelated descriptions as a baseline for interpreting that last measure.
+
+\section{Method}
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\small,box/.style={draw=ink!65,rounded corners=2pt,align=left,inner sep=5pt,text width=3.35cm,minimum height=1.15cm},arr/.style={-{Latex[length=2mm]},line width=.65pt,draw=ink!85}]
+\node[box,fill=lightgray] (train) {\textbf{Controlled exposure}\\Original programs\\Base, Low-rank or full tuning};
+\node[box,fill=lightteal,right=0.42cm of train] (prompts) {\textbf{Matched evaluation}\\Original or rewritten text\\Natural or generic names};
+\node[box,fill=lightgray,right=0.45cm of prompts,yshift=.94cm] (gen) {\textbf{Generate one body}\\Execute task tests\\Compare to reference body};
+\node[box,fill=lightgray,right=0.45cm of prompts,yshift=-.94cm] (score) {\textbf{Score the prompt}\\Similarity and attention\\Reference likelihood};
+\node[box,fill=lightteal,right=0.52cm of gen,yshift=-.94cm,text width=3.1cm] (eval) {\textbf{Evaluate by task}\\Rank rewrites by copy risk\\Select one rewrite per task};
+\draw[arr] (train)--(prompts);
+\draw[arr] (prompts.east)--(gen.west); \draw[arr] (prompts.east)--(score.west);
+\draw[arr] (gen.east)--(eval.west); \draw[arr] (score.east)--(eval.west);
+\end{tikzpicture}
+\caption{Training and evaluation. We expose the model to original HumanEval programs. At evaluation time we vary the problem description and the identifiers independently. Generating a body gives us two observed outcomes, test correctness and copying. Scoring the known solution under the same prompt gives us a predictor we can apply before generation. All rewrites of a task stay together when evaluating the classifier.}
+\label{fig:framework}
+\end{figure*}
+
+\subsection{Controlled exposure and prompt rewording}
+In HumanEval the description appears inside the function as a Python docstring. For a task $t$, let $x_t$ be the original prompt, $x'_{tk}$ its $k$th rewrite, and $y_t$ its reference body. Given $x'_{tk}$, will a model exposed to $(x_t,y_t)$ reproduce $y_t$? To observe the effect of exposure, we fine-tune a pretrained autoregressive model on complete original functions by minimizing mean negative next-token log-likelihood over labeled positions. We compare low-rank adaptation (LoRA)~\cite{lora}, full fine-tuning, and the unadapted checkpoint. We use the pretrained model before fine-tuning as the base model to measure how often the same prompts elicit copies before our intervention (Fig.~\ref{fig:framework}).
+
+DyCodeEval changes the description while allowing the original identifiers to survive. To determine where the model attends, we provide the prompt followed by the reference body and measure attention from solution tokens back to the prompt. We average across solution positions and attention heads, and compute separate summaries for all layers and for each quarter of the layers. The first prompt token receives a large share of attention. We remove it and normalize the remaining prompt weights to sum to one. For each region, we divide its attention share by its share of prompt tokens. A \emph{lift} of two means that a token in the region receives twice the average attention of a prompt token.
+
+This analysis motivates changing the function name and formal parameters. We apply the same rule to every task. We rename the entry point to \texttt{f} and assign short letters to its parameters in declaration order, skipping collisions. We carry the substitutions through calls, recursion, executable examples, tests, and the reference implementation. Inside docstring prose we rename whole-word mentions that refer to an identifier. We keep ordinary English uses such as \emph{numbers}, with task-specific rules for ambiguous mentions in the original descriptions. Executable examples use the renamed identifiers. Thus renaming preserves the scenario but can also change words that explicitly name an argument. This gives us original and rewritten descriptions, each with either natural or generic identifiers. All 1,524 resulting reference programs pass their tests. In a separate control, we keep the declaration and replace its docstring with another task's docstring by cyclic assignment. Testing a completion against both tasks tells us which specification it follows.
+
+\subsection{Measuring copying}
+We execute the generated program against the task tests and compare the generated function body with the reference under the same naming convention. We use Python's syntax tree to locate the body, remove its leading docstring, and dedent it, with a text fallback when parsing fails. We count a nonempty, identical body as an \emph{exact copy}. To label rewrites for the classifier, we also count near copies with normalized character-level insertion/deletion similarity of at least 0.95~\cite{rapid}. A rewrite is \emph{leaky} for a given model if its greedy completion meets this criterion. A rewrite can break recall and still produce an incorrect program, so we report copying and test correctness separately.
+
+\subsection{Predicting which rewrites are leaky}
+\paragraph{Similarity and attention.}
+We first ask whether the wording of a rewrite identifies a likely copy. Our lexical features are the fraction of original subtokens retained and the Jaccard overlap of distinct subtokens. We lowercase subtokens, strip whitespace, and keep those containing an alphanumeric character. For embedding similarity, we take the cosine of normalized final-layer states at an appended end-of-sequence token. The main comparison uses docstring prose with doctests removed. We also examine what happens when we include the signature.
+
+For attention-based prediction, we weight retained original tokens in three ways. We use attention averaged across all layers, attention in the last quarter of layers, and attention restricted to docstring prose. A fourth feature measures how much attention the rewrite assigns to tokens shared with the original prompt.
+
+\paragraph{Likelihood of the reference solution.}
+Different rewrites can make the same reference body more or less probable under the model. We score each reference token given the rewrite and the preceding reference tokens,
+\begin{equation}
+s_M(x',y)=\frac{1}{|y|}\sum_{j=1}^{|y|}\log p_M(y_j\mid x',y_{<j}).
+\label{eq:lp}
+\end{equation}
+We tokenize the prompt and body together and apply the causal one-position shift to score tokens beginning inside the body. Averaging log probabilities over body tokens accounts for differences in solution length. Within a task, the reference stays fixed and only the prompt changes. Computing the score requires one pass with the reference tokens supplied in order. For a second score, we average the lowest fifth of the body-token log probabilities, keeping at least one token and excluding the prompt, boundary token, and end marker. This adapts Min-K\% Prob~\cite{mink} to the same known solution. As a separate baseline, we encode the original and rewritten descriptions with the pretrained all-MiniLM-L6-v2 sentence encoder~\cite{minilm}. We exclude the signature and text from the first Python doctest onward, average the token representations, normalize them, and take their cosine similarity.
+
+\paragraph{Classification and selection.}
+For each feature set, we fit a logistic regression with summed binary cross-entropy, an $\ell_2$ penalty $\|w\|_2^2/2$, and an unpenalized intercept. We fill in missing values using the median for each feature. To put features on the same scale, we subtract the mean and divide by the standard deviation. We calculate all three statistics using only the problems used to train the classifier. To measure what happens when a model selects its own test prompts, we choose the lowest-likelihood rewrite for each task, breaking ties by rewrite index. We compare this choice with selecting uniformly from the same candidates. We compute the uniform policy's expected performance by averaging the observed outcomes over all candidates for each task.
+
+\section{Datasets and experimental setup}
+\paragraph{Datasets and task selection.}
+We count each original test problem once, regardless of how many times it was rewritten. The DyCodeEval release used for our comparison contains at least one rewrite for 187 of the 500 MBPP test problems (37.4\%). Requiring five distinct rewrites leaves 125 (25.0\%)~\cite{dydata,mbpprepo}. For HumanEval the same release covers 148 of 164 tasks, of which 127 have at least five valid rewrites~\cite{dycodeeval,dyrepo}.
+
+We fine-tune on the 164 original Python programs in the reorganized HumanEval release~\cite{reorg,humaneval}. For each of the 127 eligible tasks, the training program matches the original prompt and reference solution. Before examining model outputs, we order each task's rewrites by their released IDs, break ties by row order, and take the first five. We evaluate the same 127 originals and 635 rewrites with both the original and renamed identifiers. The other 37 training tasks are excluded from this paired evaluation.
+
+\paragraph{Models and training.}
+We use StarCoderBase, a decoder-only Transformer with causal multi-query attention~\cite{starcoder}, with the Hugging Face Transformers and Parameter-Efficient Fine-Tuning (PEFT) libraries~\cite{transformers,peft}. We run the main experiments on UCF's Newton GPU cluster. We denote model size in billions of parameters (B). Our 1B runs use random seed 66, a 512-token sequence cap, batch size one, and 200 epochs. At full exposure this gives 32,800 updates. LoRA adapts the fused attention projection with rank 8, scale 16, dropout 0.1, and a linearly decaying learning rate starting at $5\times10^{-5}$. The replicated LoRA recipe includes pre-padded positions as targets. Full fine-tuning masks padding and uses fused AdamW~\cite{adamw}, a constant learning rate of $10^{-5}$, 32-bit parameters and automatic mixed-precision computation in bfloat16. We compare attention at 1B and 3B. We use 1B for the complete classifier and selection experiments, and separately repeat the identifier intervention at 7B.
+
+\paragraph{Generation and evaluation.}
+The model receives the HumanEval function prompt or the corresponding rewritten prompt from DyCodeEval. We add execution-only imports after generation. We merge the trained LoRA weights into the model and generate the most probable next token at each step (greedy decoding). Generation stops at an end-of-sequence token, a function boundary detected by the evaluation code, or 512 total tokens. We report pass@1, the fraction of prompts whose completion passes the tests. We use the BigCode harness~\cite{harness} for checkpoint curves and the paired scorer for renaming comparisons. They give 60.9\% and 60.8\% respectively for the fully fine-tuned 1B model on natural-name rewrites. As a sensitivity check, we also draw five completions at temperature 0.2 and top-$p=0.95$.
+
+The code model sees the original solutions during fine-tuning. The classifier predicts which rewrites will lead to a copy. To test it, we divide the problems into five groups and keep all versions of each problem together. We train the classifier on four groups and test it on the fifth, taking turns until every problem has been tested once. We combine those predictions to calculate each score. We repeat this procedure five times, shuffling the problems with seeds 0--4 and assigning them to the groups in turn, then average the scores. We train a separate classifier for each model and naming condition. Before testing, we choose the features, regularization, similarity cutoff for a copy, and model checkpoint. We use the area under the receiver operating characteristic curve (AUROC) to measure how well the classifier ranks a leaky rewrite above an effective one. Within-task AUROC compares a leaky rewrite with an effective rewrite of the same problem, pooling eligible pairs. We also report average precision (AP). We draw 10,000 bootstrap samples of entire tasks (seed 66) for 95\% percentile intervals. For classifier AUROC we resample the test predictions, keeping all five rewrites together and using the same resampled tasks in every repeat. These intervals describe variation across tasks for the fitted classifiers and checkpoints.
+
+\section{Results and analysis}
+\subsection{When does the model copy?}
+Figure~\ref{fig:epochs} follows the 1B model as it learns the original HumanEval programs. Under LoRA, accuracy on the original tasks reaches 78.7\%, while accuracy on individual DyCodeEval rewrites reaches only 15.7\%. Under full fine-tuning, the same rewrites appear much less effective. Accuracy rises from 8.7\% before exposure to 60.9\% at the final checkpoint. Increasing the fraction of original programs used for full fine-tuning also increases final accuracy on rewrites. At 25, 50, 75, and 100\% exposure, rewritten pass@1 is 23.3, 31.5, 51.0, and 60.9\%, respectively.
+
+The training records let us separate exposed and unexposed tasks. At 25\% exposure, 35 of the 127 evaluation tasks appeared during fine-tuning. On their rewrites, pass@1 rises from 4.0\% before training to 81.7\% afterward. On the 92 tasks excluded from fine-tuning, it falls from 10.4\% to 1.1\%. Excluded-task accuracy also falls in the 50\% and 75\% runs (10.2\% to 2.7\% and 10.7\% to 7.1\%). Thus the accuracy gain in these runs is concentrated on exposed tasks. A gain over the base model can also reflect adaptation to the task format or domain, and cannot by itself tell us which correct programs were recalled.
+
+
+
+Test accuracy alone cannot tell us whether a rewrite elicited a familiar implementation. We therefore compare generated bodies with their references (Table~\ref{tab:behavior}). With natural identifiers, the fully fine-tuned model copies the reference exactly on 357 of 635 rewrites. The LoRA model does so on 52, and the base model on three. Even for the fully fine-tuned model, recall varies within a task. For 41 tasks it copies the body on every rewrite, for 31 it does so on none, and for the remaining 55 it copies the body only on some wordings. For those 55 tasks, whether we observe copying depends on which rewrite we present.
+
+\begin{table*}[t]
+\centering\small
+\caption{Accuracy and exact copies for the full 1B renaming experiment. Each original description appears once per task (127 prompts), and each task has five rewritten descriptions (635 prompts). Within each row, both naming conditions have the same denominator. Copies match the reference body written with the corresponding names.}
+\label{tab:behavior}
+\begin{tabular}{llrrrrr}
+\toprule
+ & & &\multicolumn{2}{c}{Pass@1 (\%)} & \multicolumn{2}{c}{Exact copies (count)}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Checkpoint & Description & Prompts & Natural names & Generic names & Natural names & Generic names\\
+\midrule
+Base & Original &127&13.4&9.4&0&1\\
+     & Rewritten &635&8.7&4.6&3&3\\
+LoRA & Original &127&78.7&40.9&72&29\\
+     & Rewritten &635&15.7&7.7&52&8\\
+Full & Original &127&96.9&65.4&123&74\\
+     & Rewritten &635&60.8&18.4&357&85\\
+\bottomrule
+\end{tabular}
+
+\end{table*}
+
+\subsection{Does renaming identifiers reduce copying?}
+\paragraph{Attention to the declaration and docstring.}
+In the complete 1B and 3B runs, the first prompt token receives 65--77\% of the attention assigned to the prompt, averaged over all inputs for each checkpoint. After removing this token, we find that the function name and parameters each receive more attention per token than docstring prose in every condition (Table~\ref{tab:att}). For example, under full fine-tuning at 3B, function names receive $3.43\times$ the average prompt-token attention, parameters receive $3.94\times$, and prose receives $1.05\times$. A function name is short, so high attention per token can coexist with substantial total attention to the longer description. The base model already concentrates attention on names. At 1B, function-name lift falls from 2.75 to 1.45 under LoRA even as copying increases. Attention to identifiers is therefore a property we also observe before deliberate exposure. These measurements motivated renaming, but they do not establish that attention identifies memorized cues or chooses better edits than another rule.
+
+\begin{table}[t]
+\centering\small
+\caption{Attention per token on the 127 original HumanEval prompts with natural names. Each entry gives mean regional lift in the last quarter of layers after removing the first prompt token. A lift of 1 is the average attention per remaining prompt token.}
+\label{tab:att}
+\begin{tabular}{llrrr}
+\toprule
+Size & Checkpoint & Function name & Parameters & Prose\\
+\midrule
+1B & Base & 2.75 & 4.38 & 1.12\\
+   & LoRA & 1.45 & 2.63 & 1.01\\
+   & Full & 3.70 & 3.53 & 0.99\\
+\midrule
+3B & Base & 3.07 & 4.76 & 1.05\\
+   & LoRA & 1.61 & 2.61 & 1.11\\
+   & Full & 3.43 & 3.94 & 1.05\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Renaming within the same scenario.}
+For the fully fine-tuned 1B model, the exact-copy rate was 96.9\% with the original prompt, 58.3\% after renaming identifiers alone, 56.2\% after rewriting the description alone, and 13.4\% after both changes (Table~\ref{tab:behavior}). Either change alone reduced copying by about 40 percentage points. Together they reduced it by 83.5 points. Under LoRA, exact copies fall from 52 to eight. Both outcomes matter. The base model also loses 4.1 points of pass@1 after renaming, even though its copy count stays at three. Descriptive names can therefore help a model solve a task independently of the exposure we introduced. On rewritten descriptions, renaming lowered the fully tuned model's pass@1 from 60.8\% to 18.4\%, a drop of 42.4 points (95\% CI 36.2--48.5). Renaming both breaks the match to the training identifiers and removes information conveyed by descriptive names. A control using equally descriptive synonyms would help separate them. The accuracy pattern also holds with sampled decoding. Rewritten pass@1 falls from 60.2\% to 18.5\% under full fine-tuning and from 15.3\% to 7.0\% under LoRA.
+
+\paragraph{Changing the prose while holding the code fixed.}
+On the original HumanEval prompts, the fully fine-tuned 1B model reproduces 123 of 127 bodies exactly. Replacing each docstring with one from another task leaves only five exact copies and reduces accuracy on the original task from 96.9\% to 3.9\%. In 29 of 75 pairs with the same number of arguments, the generated program passes the donor task's tests. Even when the model sees the familiar declaration, changing the description can change which problem it solves.
+
+\paragraph{What does the model generate when recall breaks?}
+HumanEval/18 asks for the number of overlapping occurrences of a substring. All five rewrites retain the example in which \texttt{aa} occurs three times in \texttt{aaaa}. The fully fine-tuned 1B model copies the canonical loop when the story concerns content moderation, education, or medical histories. When the story concerns patient monitoring it counts vowels. In the banking version it returns after checking a character. Both latter programs fail. HumanEval/51 illustrates the other possible outcome. One rewrite elicits a vowel-removal function that checks membership in a string of vowels in place of the reference's list. Its edit similarity is only 0.683, yet it passes the tests.
+
+\subsection{Can we predict copying?}
+A rewrite can resemble its source without eliciting the same implementation. With the base 1B model, the mean cosine similarity between description embeddings is 0.9605 for matched descriptions and 0.9570 for unrelated descriptions. The resulting AUROC for identifying a matched pair is 0.543. Including the signature increases this retrieval score to 0.770 with natural identifiers and 0.607 with generic ones. Recognizing which task a rewrite describes is therefore a different prediction from determining whether the model will copy its solution.
+
+\begin{table*}[t]
+\centering\small
+\caption{Predicting exact or near copies at 1B on 635 rewrites per condition. Entries above the rule are AUROC and 95\% intervals from resampling whole tasks. Each classifier is tested on tasks outside its training group. The lower rows show how many tasks have both outcomes and how many pairs they contribute when comparing wordings of one task. AP is average precision.}
+\label{tab:class}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+ &\multicolumn{2}{c}{LoRA}&\multicolumn{2}{c}{Full fine-tuning}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Predictor & Natural names & Generic names & Natural names & Generic names\\
+\midrule
+Code model, description cosine & 0.371 [0.310, 0.437] & 0.425 [0.276, 0.597] & 0.551 [0.482, 0.621] & 0.572 [0.492, 0.653]\\
+MiniLM sentence cosine & 0.482 [0.363, 0.594] & 0.348 [0.226, 0.507] & 0.589 [0.522, 0.656] & 0.712 [0.631, 0.788]\\
+Word overlap & 0.676 [0.578, 0.764] & 0.345 [0.244, 0.465] & 0.621 [0.547, 0.694] & 0.617 [0.523, 0.703]\\
+Attention-weighted overlap & 0.769 [0.684, 0.839] & 0.668 [0.524, 0.784] & 0.636 [0.563, 0.707] & 0.699 [0.616, 0.776]\\
+Least probable 20\% of body tokens & 0.911 [0.862, 0.953] & 0.841 [0.661, 0.974] & 0.929 [0.890, 0.960] & 0.915 [0.876, 0.948]\\
+Mean body log probability & 0.893 [0.835, 0.942] & 0.852 [0.699, 0.966] & 0.933 [0.895, 0.963] & 0.917 [0.878, 0.950]\\
+Mean log probability and attention & 0.893 [0.839, 0.940] & 0.834 [0.671, 0.955] & 0.918 [0.877, 0.952] & 0.906 [0.863, 0.942]\\
+\midrule
+Copies out of 635 &64&20&398&132\\
+Mixed tasks / eligible pairs &23 / 118&13 / 62&55 / 278&39 / 192\\
+Mean log probability, within-task AUROC &.890&.935&.968&.927\\
+Mean log probability, AP &.686&.304&.954&.790\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The two scores based on the reference code consistently rank rewrites better than either embedding baseline or attention alone (Table~\ref{tab:class}). For full fine-tuning with natural names, averaging over all body tokens yields 0.933 AUROC and averaging the least probable fifth gives 0.929. For LoRA with natural names their order reverses (0.893 and 0.911). The estimates are close and the task-level intervals overlap. Some prompt-only scores fall below chance, especially with LoRA. For example, word overlap scores 0.345 with generic names. Only 20 rewrites produce copies there, and the within-task score rests on 62 pairs from 13 problems. Such rankings should not be assumed to transfer to another model or naming condition.
+
+Reference likelihood and greedy copying are closely related. When scoring each token, we give the model all preceding tokens from the reference. A high average means the model already favors much of the answer. It can still generate a different body if it chooses a different token early on. To see whether the association extends beyond one greedy output, we score each rewrite against the fraction of five sampled completions that are exact or near copies. The Spearman rank correlations with mean body log probability are 0.765 and 0.618 for full fine-tuning with natural and generic names, and 0.444 and 0.271 for LoRA. Direct generation and comparison remains the way to establish what a model actually copied. The likelihood score is useful when an evaluator has a reference and wants to rank several wordings before generating answers.
+
+For full fine-tuning with natural names, the direct likelihood ranking gives AUROC 0.915, 0.941, and 0.968 when the copy cutoff changes from 0.90 to 0.95 to exact equality. These scores precede classifier fitting. Training the likelihood classifier on LoRA tasks and testing it on different full-tuning tasks gives 0.911 AUROC. Reversing the two gives 0.893.
+
+\subsection{Selecting a rewrite for evaluation}
+We first use each adapted 1B model to choose the rewrite under which it assigns the lowest probability to the known solution. We then evaluate the same model on those prompts. This comparison deliberately selects against its own reference score. It measures how much that model's reported accuracy moves under selection, and cannot by itself validate a benchmark for other models. As a separate test, we keep the 1B choices fixed and evaluate the corresponding 7B model on them. No 7B scores or outputs enter that choice. All four models were exposed to the same original programs.
+
+\begin{table*}[t]
+\centering\small
+\caption{Selecting one of five rewrites for each of 127 tasks. The 1B selector is trained with the same adaptation method as the evaluated model. Uniform averages over all five candidates. Leak is the percentage of exact or near copies. Gain is the change in pass@1 from the base model of the same size on the same prompts, in percentage points.}
+\label{tab:repair}
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Leak (\%)} & \multicolumn{2}{c}{Pass@1 (\%)} & \multicolumn{2}{c}{Gain (points)}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Selector & Model evaluated & Uniform & Selected & Uniform & Selected & Uniform & Selected\\
+\midrule
+1B LoRA & Same 1B &10.1&4.7&15.7&9.4&7.1&$-0.8$\\
+        & 7B LoRA &17.6&13.4&30.9&28.3&11.3&11.0\\
+1B full & Same 1B &62.7&39.4&60.8&35.4&52.1&29.1\\
+        & 7B full &55.4&47.2&54.8&48.0&35.3&29.1\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+At 1B, selecting on the evaluated model's own score reduces the apparent gain by 23.0 points for full tuning (95\% CI 17.3--28.8) and 7.9 points for LoRA (3.6--12.4). The selected LoRA prompts leave it slightly below its base model. The 7B comparison in Table~\ref{tab:repair} shows a smaller change. Selection based on the fully tuned 1B model reduces near copies at 7B from 55.4\% to 47.2\%. The reduction in 7B gain over base is 6.1 points for full tuning (95\% CI 0.5--11.8) and 0.3 for LoRA ($-5.5$ to 6.1). Selection also changes difficulty. The 1B base model solves 6.3\% of prompts selected by the full model, compared with 8.7\% under uniform selection. These comparisons give limited evidence of transfer within one model family.
+
+\subsection{Additional experiment at 7B}
+Does renaming also reduce copying at a larger model size? We apply the same identifier substitutions to the same 635 rewrites and compare each 7B checkpoint with itself. Under full fine-tuning, exact copies fall from 302 to 132 and pass@1 falls from 54.8\% to 28.7\%, a paired decrease of 26.1 points (95\% CI 21.1--31.3). Under LoRA, exact copies fall from 88 to 20 and pass@1 from 30.9\% to 19.2\%, a decrease of 11.7 points (7.6--15.9). Both adapted models reproduce the direction of the 1B result, although many rewrites still elicit a copy under full fine-tuning.
+
+The unadapted 7B control behaves differently. Renaming lowers pass@1 from 19.5\% to 15.1\%, while exact copies rise from nine to 15. This again shows why a decline in accuracy alone cannot establish that rewording broke recall. The larger-model result supports the identifier intervention under controlled exposure. We evaluate the full likelihood classifier only at 1B.
+
+\section{Discussion, limitations, and broader impact}
+\paragraph{What the intervention establishes.}
+DyCodeEval preserves the computation across rewrites, which lets us attribute differences between wordings to changes in what the model sees. In this controlled setting the original identifiers can help an exposed model reproduce a familiar implementation. We did not compare the attention-motivated choice of identifiers with an equally sized edit to other prompt tokens. The docstring swap shows that the prose still matters, even when a completion begins with the original declaration. We changed the function and parameter names together, so their individual effects remain open. Similarly, the attention measurements describe a forward pass conditioned on the reference body. They motivate the intervention but cannot establish which attention weights caused a freely generated completion.
+
+\paragraph{Scope of the evaluation.}
+Our results concern short Python problems that provide both a function signature and a description. The recall test can also be applied to other benchmarks with equivalent rewrites and a reference solution. In a prose-only prompt, it can measure the effect of changing the description. Testing the effect of renaming requires identifiers that the model actually sees. Requiring five rewrites from one generator can favor tasks that are easy to reword. A 512-token total budget gives longer rewrites less space for a completion. For the fully fine-tuned 7B model, 38 natural-name and 59 generic-name rewrites reach that limit. The tests themselves cover only selected behaviors. A short conventional program can match a reference by chance, and changes in local variable names can conceal similar implementations. The archived prose-embedding extractor also reads a helper docstring for two original tasks.
+
+\paragraph{Training and computational cost.}
+Full fine-tuning on the original programs for 200 epochs raises 1B accuracy on those same tasks to 96.9\%. This is an extreme, controlled form of exposure. We use one training seed, so our intervals describe variation across tasks only. Actual pretraining can expose a model to a fragment, an alternative implementation, or a single occurrence. We study one model family, and the 3B runs measure attention only. The 7B full-tuning recipe uses Adafactor~\cite{adafactor} and gradient checkpointing on one H100. Its job requests 96 GB of host memory and checks for 180 GB of free storage. Full fine-tuning and saving checkpoints for larger models would require additional compute and storage. We did not measure total accelerator-hours consistently. Extending the comparison to larger models, other families, and multiple training seeds would establish how far these findings generalize.
+
+\paragraph{Reproducibility and use.}
+Our code and results are available at \url{https://github.com/Eshgin1337/CTiML_Proposal}. The training recipes are at commit \texttt{ba33004}, the 1B and 3B attention runs at \texttt{8c4c416}, and the 7B evaluation at \texttt{717a31e}. The accompanying analysis checks prompt IDs and recomputes the paired results from per-prompt scores. Reference-aware selection requires a trusted solution and access to model probabilities. Filtering on a single model can favor unusually difficult wording, and common correct implementations may resemble the reference independently of exposure. Reporting the selection rule, unfiltered scores, and performance on independent models would make that tradeoff visible. Checkpoints trained on benchmark solutions should be identified as exposed when shared. Future work could compare predictions across several valid solutions to the same problem.
+
+\section{Conclusion}
+Under controlled exposure to HumanEval solutions, a model can copy a familiar implementation even when the same problem is presented in a new setting. On HumanEval, we find that both the wording of the docstring and the identifiers in the declaration affect what an exposed model generates. Rewording the description and renaming the identifiers together reduces exact copying under both LoRA and full fine-tuning, with the same direction of change in the additional 7B experiment. At 1B, the probability assigned to the reference code helps distinguish which wordings of the same task will lead to a copy. How often ordinary pretraining leads to this behavior remains open. A benchmark author can therefore check whether a rewrite preserves the intended computation and, separately, whether it still elicits the implementation the model saw during training.
+
+{\small\bibliographystyle{ieeenat_fullname}\bibliography{references}}
+\end{document}

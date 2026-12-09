@@ -1,0 +1,76 @@
+Not All Perturbations Decontaminate: Classifying Effective vs. Leaky Problem Rewrites in Dynamic Code Benchmarks
+Eshgin Hasanov, Osama Altarawneh, Hongjie Tian
+
+From the repository root, compile the paper with TeX Live and BibTeX:
+  latexmk -cd -pdf -interaction=nonstopmode -halt-on-error report/report.tex
+
+The compiled paper is report/report.pdf. Inside this directory, use:
+  latexmk -pdf -interaction=nonstopmode -halt-on-error report.tex
+
+If a minimal TinyTeX installation lacks the CVPR style dependencies:
+  tlmgr install silence cleveref sttools
+
+This directory includes the official CVPR style and bibliography style from
+https://github.com/cvpr-org/author-kit, the editable paper and bibliography,
+the regenerated 1B checkpoint figure and the scripts that reproduce the analyses.
+The PDF is the submission. All team members should upload the same PDF.
+
+Recomputing the analysis (from the report directory)
+Use a checkout of Eshgin1337/CTiML_Proposal for the 1B generation scores,
+input IDs, and first-five manifest. The artifacts directory must contain
+7b_eval/ from osama-7b (717a31e), and attention/ containing Hongjie's 1B/3B
+files (8c4c416) and Osama's 7B files (717a31e). These files live under results/
+on their respective branches. Export them into a fresh directory. The four
+small cosine-score files in audit_embeddings/ come from the team's existing
+description_similarity_renamed study. No new model inference is needed.
+
+  python analyze.py --repo /path/to/CTiML_Proposal --artifacts /path/to/results --embeddings audit_embeddings
+
+analyze.py requires numpy, pandas, and scipy.
+The script verifies every pass rate and exact count in the combined summary
+against its 1B/7B per-prompt rows. It computes task-level copy counts,
+bootstrap intervals, late-layer regional lift, predictor scores, threshold
+sensitivity, transfer, and single-rewrite selection. Output order for each
+predictor is AUROC, within-task AUROC, then average precision.
+
+The exposure-fraction summaries come from greedy_1b_fullft.csv in the
+important_files/results_new research folder. Sampled 1B and docstring-swap
+results are in the course repository under data/renamed_codegen and
+data/docstring_swap. The per-size analysis scope is stated in the paper.
+
+MBPP test-set coverage
+For the comparison in the report, use the Claude3.5_Sonnet partition of
+CodeKaleidoscope/Dynamic_MBPP_sanitized (the same generator used for the
+HumanEval rewrites). Intersect its data_id field with task_id from the full
+MBPP test partition. There are 500 distinct test IDs, of which 187 have at
+least one rewrite. Grouping by data_id and counting distinct nonempty
+doc_string values after stripping surrounding whitespace leaves 125 test
+tasks with at least five distinct descriptions.
+
+Additional comparisons and Figure 2
+Run these commands from the report directory. The feature CSV includes the
+1B Min-K-style and sentence-embedding scores for all prompt IDs. It contains
+no model weights. The robustness analysis uses the same repository and
+results/ directories as analyze.py, and reads the sampled completions,
+per-task execution scores, and partial-exposure training manifests directly.
+
+  python robustness.py --repo .. --artifacts /path/to/results
+  python checkpoint_figure.py .. checkpoints_1b.pdf
+
+The figure script uses matplotlib and the original-task per-problem cache
+and DyCodeEval metrics files under data/eval_results. It uses the actual
+epoch coordinates, includes only measured checkpoints, and draws a fresh PDF.
+
+To recompute reference_baselines.csv, use the team's 1B per-token likelihood
+archives in results_new/token_probs_renamed/raw (lora.jsonl.gz and
+full.jsonl.gz), with torch and transformers installed:
+
+  python reference_baselines.py --repo .. --raw /path/to/token_probs_renamed/raw --output reference_baselines.csv
+
+The encoder is sentence-transformers/all-MiniLM-L6-v2, pinned in the script.
+The script scores the target function description through the first doctest
+marker, excluding the marker and later text. A local copy of the same model
+may be supplied via --encoder. The per-token score averages the lowest 20%
+of solution log probabilities, rounding the token count down (minimum one).
+Bootstrap intervals in the classifier table use 10,000 resamples of task
+IDs with the original cross-validated predictions fixed.
