@@ -111,6 +111,15 @@ Generation: greedy, or 5 samples at temperature 0.2, top-p 0.95; seed 0. A pertu
 | 7B LoRA | 29.1 → 97.6 | 19.5 → 30.9 |
 | 7B full FT | 29.1 → 97.6 | 19.5 → 54.8 |
 
+| 7B, greedy pass@1 (%), original → renamed | HumanEval (127 prompts) | DyCodeEval (635 prompts) |
+|---|---|---|
+| Base | 29.1 → 26.0 (−3.2 pp, p = 0.42) | 19.5 → 15.1 (−4.4 pp, p = 0.001) |
+| LoRA | 97.6 → 78.7 (−18.9 pp, p = 8.1e-7) | 30.9 → 19.2 (−11.7 pp, p = 2.0e-12) |
+| Full FT | 97.6 → 82.7 (−15.0 pp, p = 2.1e-5) | 54.8 → 28.7 (−26.1 pp, p = 8.7e-42) |
+
+Drops with exact McNemar p-values; 95% task-bootstrap confidence intervals are in
+`results/7b_eval/accuracy_decrease_7b.csv`.
+
 Under full fine-tuning DyCodeEval does not prevent recall. Renaming the function and parameters (`f`, `a`,
 `b`, …) removes most of it: 1B full FT exact copies fall from 56% to 13% of DyCodeEval prompts
 (`data/renamed_codegen/summary.csv`).

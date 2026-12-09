@@ -1,0 +1,7 @@
+model,metric,n_prompts,original_%,renamed_%,drop_pp,ci95_low_task_bootstrap,ci95_high_task_bootstrap,prompts_lost,prompts_gained,mcnemar_exact_p
+Base,HumanEval pass@1,127,29.13,25.98,3.15,-2.36,9.45,9,5,0.424
+PEFT (LoRA),HumanEval pass@1,127,97.64,78.74,18.9,11.81,25.98,25,1,8.05e-07
+Full FT,HumanEval pass@1,127,97.64,82.68,14.96,8.66,22.05,20,1,2.1e-05
+Base,DyCodeEval pass@1,635,19.53,15.12,4.41,0.31,8.82,50,22,0.00129
+PEFT (LoRA),DyCodeEval pass@1,635,30.87,19.21,11.65,7.56,15.91,95,21,1.97e-12
+Full FT,DyCodeEval pass@1,635,54.8,28.66,26.14,21.1,31.5,174,8,8.73e-42
