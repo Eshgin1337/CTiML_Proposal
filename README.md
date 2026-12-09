@@ -188,12 +188,19 @@ renaming removes most of it. Exact copies on DyCodeEval prompts fall from 56% to
 
 **Predicting leaky perturbations** (AUROC on the 635 DyCodeEval perturbations, original names; 0.5 = chance)
 
+**Predictors evaluated at both model sizes**
+
 | Predictor | 1B LoRA | 1B full FT | 7B LoRA | 7B full FT |
-|---|---|---|---|---|
-| Mean log-probability of the canonical solution | 0.893 | 0.933 | – | – |
+|---|---:|---:|---:|---:|
 | Attention-weighted word overlap | 0.769 | 0.636 | 0.763 | 0.693 |
 | Word overlap with the original prompt | 0.676 | 0.621 | 0.780 | 0.655 |
-| Code-model description cosine | 0.371 | 0.551 | – | – |
+
+**Additional predictors evaluated at 1B**
+
+| Predictor | 1B LoRA | 1B full FT |
+|---|---:|---:|
+| Mean log-probability of the canonical solution | 0.893 | 0.933 |
+| Code-model description cosine | 0.371 | 0.551 |
 
 The CPU commands above reproduce the attention and predictor tables. The likelihood score uses the adapted model’s probability of the known reference body.
 
