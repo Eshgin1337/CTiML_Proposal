@@ -102,25 +102,53 @@ Generation: greedy, or 5 samples at temperature 0.2, top-p 0.95; seed 0. A pertu
 - Generation and scoring: `data/<exp>/generations*/`, `scored*.jsonl`, `summary*.csv`, `accuracy_decrease*.csv`.
 - Attention: `results/attention/<size>_<kind>.jsonl.gz` (score per prompt token), `_regions.csv`, `_meta.json`.
 
-| Greedy pass@1, epoch 0 → 200 (127 tasks) | HumanEval | DyCodeEval |
+**DyCodeEval's contamination check** (greedy pass@1 %, 127 tasks, epoch 0 → 200). The 3B runs were used
+for attention only.
+
+| Model | HumanEval | DyCodeEval |
 |---|---|---|
 | 1B LoRA | 13.4 → 78.7 | 8.7 → 15.7 |
 | 1B full FT | 13.4 → 96.9 | 8.7 → 60.8 |
 | 7B LoRA | 29.1 → 97.6 | 19.5 → 30.9 |
 | 7B full FT | 29.1 → 97.6 | 19.5 → 54.8 |
 
-| 7B, greedy pass@1 (%), original → renamed | HumanEval (127 prompts) | DyCodeEval (635 prompts) |
+**Renaming the function and parameters** (greedy pass@1 %, original → renamed names, epoch 200)
+
+| Model | HumanEval (127 prompts) | DyCodeEval (635 prompts) |
 |---|---|---|
-| Base | 29.1 → 26.0 (−3.2 pp, p = 0.42) | 19.5 → 15.1 (−4.4 pp, p = 0.001) |
-| LoRA | 97.6 → 78.7 (−18.9 pp, p = 8.1e-7) | 30.9 → 19.2 (−11.7 pp, p = 2.0e-12) |
-| Full FT | 97.6 → 82.7 (−15.0 pp, p = 2.1e-5) | 54.8 → 28.7 (−26.1 pp, p = 8.7e-42) |
+| 1B base | 13.4 → 9.4 (−3.9 pp, p = 0.063) | 8.7 → 4.6 (−4.1 pp, p = 0.006) |
+| 1B LoRA | 78.7 → 40.9 (−37.8 pp, p = 6.1e-13) | 15.7 → 7.7 (−8.0 pp, p = 2.3e-6) |
+| 1B full FT | 96.9 → 65.4 (−31.5 pp, p = 1.8e-12) | 60.8 → 18.4 (−42.4 pp, p = 5.0e-17) |
+| 7B base | 29.1 → 26.0 (−3.2 pp, p = 0.42) | 19.5 → 15.1 (−4.4 pp, p = 0.001) |
+| 7B LoRA | 97.6 → 78.7 (−18.9 pp, p = 8.1e-7) | 30.9 → 19.2 (−11.7 pp, p = 2.0e-12) |
+| 7B full FT | 97.6 → 82.7 (−15.0 pp, p = 2.1e-5) | 54.8 → 28.7 (−26.1 pp, p = 8.7e-42) |
 
-Drops with exact McNemar p-values; 95% task-bootstrap confidence intervals are in
-`results/7b_eval/accuracy_decrease_7b.csv`.
+p-values: exact McNemar test, except 1B DyCodeEval (Wilcoxon signed-rank over tasks). Drops with 95%
+task-bootstrap confidence intervals are in `results/7b_eval/accuracy_decrease.csv` (1B) and
+`results/7b_eval/accuracy_decrease_7b.csv` (7B). Under full fine-tuning DyCodeEval does not prevent recall;
+renaming removes most of it. Exact copies on DyCodeEval prompts fall from 56% to 13% at 1B and from 48% to
+21% at 7B (`data/renamed_codegen/summary.csv`, `results/7b_eval/summary.csv`).
 
-Under full fine-tuning DyCodeEval does not prevent recall. Renaming the function and parameters (`f`, `a`,
-`b`, …) removes most of it: 1B full FT exact copies fall from 56% to 13% of DyCodeEval prompts
-(`data/renamed_codegen/summary.csv`).
+**Attention lift** (a region's share of attention ÷ its share of prompt tokens; last layer quartile,
+original HumanEval prompts, first token removed)
+
+| Model | First-token share | Function name | Parameters | Docstring prose |
+|---|---|---|---|---|
+| 1B base / LoRA / full FT | 0.68 / 0.65 / 0.74 | 2.75 / 1.45 / 3.70 | 4.38 / 2.63 / 3.53 | 1.12 / 1.01 / 0.99 |
+| 3B base / LoRA / full FT | 0.72 / 0.68 / 0.77 | 3.07 / 1.61 / 3.43 | 4.76 / 2.61 / 3.94 | 1.05 / 1.11 / 1.05 |
+| 7B base / LoRA / full FT | 0.73 / 0.70 / 0.76 | 2.56 / 1.21 / 1.75 | 2.80 / 2.44 / 4.01 | 0.86 / 0.81 / 0.83 |
+
+**Predicting leaky perturbations** (AUROC on the 635 DyCodeEval perturbations, original names; 0.5 = chance)
+
+| Predictor | 1B LoRA | 1B full FT | 7B LoRA | 7B full FT |
+|---|---|---|---|---|
+| Mean log-probability of the canonical solution | 0.893 | 0.933 | – | – |
+| Attention-weighted word overlap | 0.769 | 0.636 | 0.763 | 0.693 |
+| Word overlap with the original prompt | 0.676 | 0.621 | 0.780 | 0.655 |
+| Code-model description cosine | 0.371 | 0.551 | – | – |
+
+The attention and predictor tables are recomputed, with bootstrap intervals, by
+`cd report && python analyze.py --repo .. --artifacts ../results --embeddings audit_embeddings`.
 
 ## Citations and third-party code
 
