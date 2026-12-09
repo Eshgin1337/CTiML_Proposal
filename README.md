@@ -72,8 +72,6 @@ sbatch --export=ALL,SIZE=3b scripts/slurm_scripts/attention.slurm
 sbatch --export=ALL,SIZE=7b scripts/slurm_scripts/attention_7b.slurm
 ```
 
-<!-- TODO: add the commands for the embedding-similarity and log-likelihood classifier scripts. -->
-
 **Inference on single prompts** (ids from `data/renamed_codegen/inputs.jsonl`):
 
 ```bash
