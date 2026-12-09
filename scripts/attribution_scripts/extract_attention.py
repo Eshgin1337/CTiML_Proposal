@@ -1,23 +1,4 @@
-"""Which prompt tokens does the model attend to while producing the canonical solution? (one model)
-
-For every row of a token-probability inputs file (default: data/token_probs_renamed, i.e. 127 tasks x
-{HumanEval original + 5 DyCodeEval rewrites} x {original names, renamed} = 1524 rows), prompt + canonical
-body (`text`) is tokenized as one string, as in training, and teacher-forced once with output_attentions=True
-(eager attention; a LoRA adapter is merged first). The prompt's trailing newline merges with the body's
-indentation into one token ("\n   "); that token is the first one the model produces, so it counts as a
-solution token, and prompt tokens are those ending at or before `boundary`. (Tokenizing prompt and body
-separately instead splits it into "\n" + "   ", a pair the model never saw, costing ~-5 logprob.)
-
-Per layer l and head h, A[l, h, p] = mean over solution tokens s of attention(s -> p), for prompt tokens p.
-  attn           mean of A over layers and heads, normalized to sum to 1 over the prompt
-  attn_by_depth  the same for 4 layer quartiles (early -> late)
-Each prompt token gets a region: name, params, types, docstring, examples, imports, other (see `regions`).
-
-    python scripts/attribution_scripts/extract_attention.py --alias 3b_lora --model bigcode/starcoderbase-3b \
-        --adapter runs/.../epoch_200_adapter --tokenizer bigcode/starcoderbase-3b --epoch 200
-writes <out-dir>/<alias>.jsonl.gz, <alias>_regions.csv, <alias>_meta.json
-  (+ <raw-dir>/<alias>/<id>.npy: float16 (layers, heads, prompt tokens), stays on Newton)
-"""
+"""Measure attention from reference-solution tokens to each prompt region."""
 import argparse
 import ast
 import csv
@@ -42,7 +23,7 @@ EXAMPLE_LINE = re.compile(r">>>|=>|➞|\bexamples?\b|^\s*(input|output)\s*:", re
 EXAMPLE_HEADING = re.compile(r"^\s*(for )?examples?\b", re.I)
 
 
-# ---------------------------------------------------------------- inputs
+# Inputs.
 def normalize_row(row):
     """token_probs rows carry prompt/solution; docstring_swap rows carry gen_prompt/canonical_body."""
     if "prompt" in row:
@@ -55,7 +36,7 @@ def normalize_row(row):
             "benchmark": "HumanEval" if row["variant"] == "orig" else "DyCodeEval"}
 
 
-# ---------------------------------------------------------------- prompt regions (char level)
+# Prompt regions (char level).
 def char_regions(prompt, entry):
     """Region label for every character of the prompt."""
     lab = ["other"] * len(prompt)
@@ -126,7 +107,7 @@ def token_regions(offsets, char_lab, text):
     return out
 
 
-# ---------------------------------------------------------------- attention
+# Attention.
 def normalized(v):
     v = np.asarray(v, dtype=np.float64)
     return v / (v.sum() or 1.0)

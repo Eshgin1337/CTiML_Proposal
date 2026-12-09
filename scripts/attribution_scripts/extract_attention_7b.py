@@ -1,21 +1,4 @@
-"""Attention extraction: which prompt tokens does the model attend to while producing the memorized solution?
-
-For every row of data/token_probs_renamed/inputs.jsonl the text (prompt + canonical body) is teacher-forced
-once with output_attentions=True (eager attention; LoRA adapter merged first). For every PROMPT token we
-average the attention it receives from all SOLUTION tokens over heads (and over layers), then normalise to
-sum to 1 over the prompt. `attn_by_depth` is the same for 4 layer quartiles (early -> late).
-
-Writes (README section 4), one set per model alias:
-  <out-dir>/<alias>.jsonl.gz     id, task, benchmark, variant, condition, model, tokens, offsets, region,
-                                 attn, attn_by_depth
-  <out-dir>/<alias>_regions.csv  id, task, benchmark, variant, condition, <share per region>, top10_tokens
-  <out-dir>/<alias>_meta.json    model path, epoch, layers/heads, date, git commit of this script
-
-    python scripts/attribution_scripts/extract_attention_7b.py --alias 7b_lora --model bigcode/starcoderbase-7b \
-        --adapter runs/starcoderbase_7b_dycodeeval_exact_overfit/100pct/milestones/epoch_200_adapter --epoch 200
-
-Resumable: rows already in <alias>.jsonl.gz are skipped.
-"""
+"""Measure attention to prompt regions for the 7B checkpoints."""
 import argparse
 import ast
 import csv
@@ -41,7 +24,7 @@ SECTION_HEADING = re.compile(r"^\s*(constraints?|notes?)\b", re.I)
 N_DEPTH = 4
 
 
-# ------------------------------------------------------------------ prompt regions (char level)
+# Prompt regions (char level).
 def char_regions(prompt, entry):
     """Region label for every character of the prompt (same rules as attribute_solution_tokens.py,
     mapped onto the section-4 names: name / params / types / docstring / examples / imports / other)."""
@@ -119,7 +102,7 @@ def token_regions(offsets, char_lab, prompt):
     return out
 
 
-# ------------------------------------------------------------------ model + attention
+# Model + attention.
 def load_model(args):
     dtype = {"float32": torch.float32, "bfloat16": torch.bfloat16, "float16": torch.float16}[args.dtype]
     kw = dict(attn_implementation="eager")  # sdpa/flash cannot return attention weights

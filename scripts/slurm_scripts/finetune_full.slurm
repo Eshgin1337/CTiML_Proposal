@@ -11,21 +11,6 @@
 #SBATCH --output=logs/scb1b_fullft_%j.out
 #SBATCH --error=logs/scb1b_fullft_%j.err
 
-# Full-parameter contamination fine-tuning of StarCoderBase-1B or -3B (7B: use
-# finetune_full_7b_single_gpu.slurm). 3B turns on gradient checkpointing automatically.
-#
-# One fraction per job, one GPU each -- submit all four in parallel:
-#   for f in 0.25 0.50 0.75 1.00; do
-#     sbatch --export=ALL,SIZE=3b,FRACTION=$f scripts/slurm_scripts/finetune_full.slurm
-#   done
-#
-# --constraint=h100 IS required despite this being "only" a 1B model. Full
-# fine-tuning in FP32 needs 16 bytes per parameter (params + grads + Adam
-# exp_avg + exp_avg_sq) = ~18.2 GB of optimizer state alone, before any
-# activations. Unconstrained, SLURM hands out 16 GB cards on some nodes and
-# the job OOMs allocating exp_avg. Section 2's advice against constraining
-# small jobs applies to inference, not to full-parameter training.
-
 set -euo pipefail
 
 REPO_ROOT="${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"   # submit from the repo root
@@ -51,11 +36,8 @@ module load python cuda || true
 [[ -x "$PYTHON" ]] || { echo "Python not found: $PYTHON" >&2; exit 1; }
 
 export TOKENIZERS_PARALLELISM=false
-# Unbuffered so a hang is visible in the log at the line it happens.
 export PYTHONUNBUFFERED=1
-# The cache is pre-staged on the login node; going offline stops HF from
-# making blocking metadata calls (revision="main" triggers one even for a
-# fully cached repo) on compute nodes that may have no outbound route.
+# Compute nodes use the cache populated on the login node.
 export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
 export HF_DATASETS_OFFLINE="${HF_DATASETS_OFFLINE:-1}"
 export OMP_NUM_THREADS=8

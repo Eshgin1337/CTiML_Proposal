@@ -1,28 +1,4 @@
-"""Which input tokens does each canonical-solution token come from? (one model)
-
-For every row of a token-probability inputs file (default: data/token_probs_renamed,
-i.e. original + renamed prompts, HumanEval + DyCodeEval, exactly as fed to the model),
-the text prompt + canonical body is run teacher-forced and the solution is attributed back
-to the input tokens:
-
-  ig_total       Integrated Gradients of the summed log-probability of all solution
-                 tokens w.r.t. the input token embeddings. One attribution per input
-                 token: "which tokens make this solution likely". Completeness check:
-                 sum(attributions) should equal f(input) - f(baseline); the relative
-                 error is stored as `ig_delta_rel`.
-  gxi_per_token  Gradient x (input - baseline) of log P(solution token t) for every
-                 solution token t: a matrix (solution tokens x input positions < t).
-                 Cheaper and noisier than IG; enables per-output-token views.
-
-Baseline = the EOS token embedding at every position (position embeddings are added
-inside the model, so only token identity is removed). Attribution per token = the sum over
-embedding dimensions (signed). Each token gets a prompt-region label (see `regions`), so the
-results aggregate into "function name vs parameters vs docstring examples vs prose ...".
-
-    python scripts/attribution_scripts/attribute_solution_tokens.py --alias lora --model bigcode/starcoderbase-1b \
-        --adapter .../epoch_200_adapter --device cuda
-writes <out-dir>/<alias>.jsonl.gz (+ <alias>_gxi.npz with the per-token matrices) + meta
-"""
+"""Attribute reference-solution tokens to regions of the input prompt."""
 import argparse
 import ast
 import gzip
@@ -50,7 +26,7 @@ EXAMPLE_HEADING = re.compile(r"^\s*(for )?examples?\b", re.I)
 SECTION_HEADING = re.compile(r"^\s*(constraints?|notes?)\b", re.I)
 
 
-# ---------------------------------------------------------------- prompt regions (char level)
+# Prompt regions (char level).
 def char_regions(prompt, entry, boundary, total_len):
     """Region label for every character of prompt + solution."""
     lab = ["context_code"] * total_len
@@ -123,7 +99,7 @@ def token_regions(offsets, char_lab, text):
     return out
 
 
-# ---------------------------------------------------------------- attribution
+# Attribution.
 def solution_logprob(model, embeds, ids, sol_positions):
     """Sum over solution positions t of log P(ids[t] | < t); embeds: (B, T, D)."""
     logits = model(inputs_embeds=embeds).logits.float()

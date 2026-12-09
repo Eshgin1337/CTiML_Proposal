@@ -1,15 +1,4 @@
-"""Inputs + labels for per-token probabilities on the identifier-renaming prompts.
-
-One row per (task, variant, condition) from data/renamed_codegen/inputs.jsonl:
-127 tasks x {orig HumanEval, p1..p5 DyCodeEval} x {original, renamed} = 1524 rows.
-Text = the exact prompt the model was given at generation time (`gen_prompt`:
-HumanEval prompt.strip(), DyCodeEval dataset `prefix`) + "\n" + that condition's
-canonical body; `boundary` is where the body starts. Labels (passed / verbatim / ...)
-come from data/renamed_codegen/scored.jsonl, the greedy runs on the same prompts.
-
-    python scripts/attribution_scripts/build_token_prob_renamed_inputs.py
-writes data/token_probs_renamed/{inputs.jsonl, inputs.sha256, labels.jsonl}
-"""
+"""Prepare original and renamed prompts for scoring the reference body token by token."""
 import hashlib
 import json
 from pathlib import Path

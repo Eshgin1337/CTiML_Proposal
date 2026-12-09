@@ -11,14 +11,7 @@
 #SBATCH --array=0-2
 #SBATCH --output=logs/attention_%A_%a.out
 #SBATCH --error=logs/attention_%A_%a.err
-#
-# Attention extraction (README section 4), StarCoderBase-$SIZE, $FRACTION (default 7b, 100pct):
-#   array 0 = base (epoch 0), 1 = LoRA, 2 = full fine-tune (epoch $EPOCH, default 200)
-# Input: data/$EXP/inputs.jsonl (default token_probs_renamed). Output: results/attention/. Resumable.
-#
-#   sbatch --exclude=evc11 --export=ALL,SIZE=7b scripts/slurm_scripts/attention_7b.slurm
-#   sbatch --exclude=evc11 --array=1 --export=ALL,SIZE=7b scripts/slurm_scripts/attention_7b.slurm   # LoRA only
-#   sbatch --exclude=evc11 --array=1 --export=ALL,SIZE=7b,EPOCH=50 scripts/slurm_scripts/attention_7b.slurm  # extra epoch
+# Extract 7B attention in bfloat16 for the base, LoRA and full checkpoints.
 
 set -euo pipefail
 REPO_ROOT="${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"   # submit from the repo root

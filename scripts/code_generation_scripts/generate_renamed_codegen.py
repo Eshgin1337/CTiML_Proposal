@@ -1,28 +1,4 @@
-"""Code generation for the identifier-renaming experiment (one model), greedy or sampled.
-
-Mirrors the BigCode-harness settings used for every existing result: fp16, max_length 512
-tokens (prompt + generation), LoRA merged into the base model, and the HumanEval stop
-sequences plus EOS, with each completion truncated at its first stop sequence. Both
-conditions (`original`, `renamed`) run in the same pipeline, so `original` doubles as a
-regression check against the harness outputs.
-
-  greedy (default)  : do_sample=False, one generation per prompt (sample 0)
-  sampled (pass@k)  : --n-samples 5 --temperature 0.2 --top-p 0.95 (the legacy harness
-                      setting); the 5 samples come from one generate() call with
-                      num_return_sequences=5, seeded per prompt (--seed + hash(id)), so a
-                      run is reproducible and independent of order or resumption.
-Output: one JSON line per (prompt, sample), with a `sample` index.
-
-  base : --model bigcode/starcoderbase-1b
-  LoRA : --model bigcode/starcoderbase-1b --adapter <run>/100pct/milestones/epoch_200_adapter
-  full : --model <run>/100pct/milestones/epoch_200_model
-
-    python scripts/code_generation_scripts/generate_renamed_codegen.py --alias lora --model bigcode/starcoderbase-1b \
-        --adapter .../epoch_200_adapter --device cuda
-    python scripts/code_generation_scripts/generate_renamed_codegen.py ... --n-samples 5 --temperature 0.2 \
-        --out-dir .../generations_t0.2_n5
-writes <out-dir>/<alias>.jsonl (resumable) + <alias>_meta.json
-"""
+"""Generate greedy or sampled completions for the original and renamed prompts."""
 import argparse
 import hashlib
 import json

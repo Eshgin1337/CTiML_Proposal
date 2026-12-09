@@ -1,19 +1,4 @@
-"""Three-way solution-similarity comparison for one contaminated checkpoint.
-
-Compares generated function bodies at a single (leakage, epoch) checkpoint:
-
-  1. S  -> GT   original-prompt generation vs canonical HumanEval solution
-  2. S' -> GT   perturbed-prompt generation vs canonical HumanEval solution
-  3. S' -> S    perturbed-prompt generation vs a selected original generation
-
-Only the target function body is compared, with the signature and docstring
-stripped. Comparing whole programs would mostly measure DyCodeEval's prompt
-rewriting rather than the solution itself.
-
-Every violin observation is a TASK-LEVEL mean over that task's generations,
-following the convention of the earlier cross-model figures. Restricted to the
-127 DyCodeEval-eligible tasks.
-"""
+"""Compare the generated, original reference, and perturbed reference solutions."""
 
 import argparse
 import ast
@@ -209,7 +194,7 @@ def main():
     dynamic_rows = [json.loads(line) for line in
                     Path(args.dynamic_results).read_text().splitlines() if line.strip()]
 
-    # ---- assemble comparison pairs -------------------------------------
+    # Assemble comparison pairs.
     rng = random.Random(args.random_seed)
     records = []
     extraction_counts = defaultdict(int)
@@ -274,7 +259,7 @@ def main():
                 "_cand": body, "_ref": original_bodies[task_id][selected_original[task_id]],
             })
 
-    # ---- score ----------------------------------------------------------
+    # Score.
     pairs = [(r["_cand"], r["_ref"]) for r in records]
     print(f"scoring {len(pairs)} pairs with metric={args.metric}", flush=True)
     scores = (score_edit(pairs) if args.metric == "edit"
@@ -284,7 +269,7 @@ def main():
         record["divergence"] = 1.0 - score
         del record["_cand"], record["_ref"]
 
-    # ---- task-level aggregation ----------------------------------------
+    # Task-level aggregation.
     grouped = defaultdict(lambda: defaultdict(list))
     for record in records:
         grouped[record["comparison"]][record["task_id"]].append(record["similarity"])

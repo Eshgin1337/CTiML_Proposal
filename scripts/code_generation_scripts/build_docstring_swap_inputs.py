@@ -1,26 +1,4 @@
-"""Build the docstring-swap codegen dataset (HumanEval, 127 tasks), with validation.
-
-Each task keeps its own code (imports, helper functions, signature) but its entry-function
-docstring is replaced, verbatim (same literal, quotes, examples, everything), by the
-docstring of the previous task in HumanEval order; the first task gets the last one's
-(a cyclic shift: P2 <- D1, P3 <- D2, ..., P1 <- Dn). Conditions:
-  original : the unmodified prompt (control; must reproduce the harness generations)
-  swapped  : the prompt with the moved docstring
-The model is scored on the TARGET task's tests (the task its signature names). For
-`swapped` rows the source task's tests are also stored, run against the target function,
-to see whether the model followed the docstring instead.
-
-Validation (exits non-zero on any failure):
-  1. the swapped prompt equals the target prompt except for the docstring literal
-  2. that literal is byte-identical to the source task's docstring literal
-  3. it parses, and the entry function keeps the target's name and parameters
-  4. the target canonical solution still passes the target tests under the swapped prompt
-  5. no task keeps its own docstring
-
-    python scripts/code_generation_scripts/build_docstring_swap_inputs.py
-writes data/docstring_swap/{inputs.jsonl, inputs.sha256, pairs.csv, validation.json}
-and docstring_swap_dataset/HumanEval/<task>.py (swapped prompt + target canonical solution)
-"""
+"""Pair each original signature with the previous task’s docstring and validate the resulting prompts."""
 import ast
 import csv
 import hashlib

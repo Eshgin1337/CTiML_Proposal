@@ -33,11 +33,7 @@ def main():
     parser.add_argument("--learning-rate", type=float, default=5e-5)
     parser.add_argument("--logging-steps", type=int, default=200)
     parser.add_argument("--resume", action="store_true")
-    # --- continuation from an already-trained adapter ---
-    # NOTE: --resume restores the FINISHED linear LR schedule (lr ~= 0) and so
-    # makes no further progress. To keep training past the original run, use
-    # --init-adapter instead: it loads those trained weights and starts a
-    # FRESH schedule, with its own output-root so nothing is overwritten.
+    # Loading an adapter starts a fresh schedule. Resuming restores the saved optimizer.
     parser.add_argument("--init-adapter",
                         help="Path to an existing LoRA adapter to continue training from "
                              "(fresh optimizer + LR schedule).")

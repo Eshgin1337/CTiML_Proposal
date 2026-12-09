@@ -1,19 +1,4 @@
-"""Figures for the identifier-renaming experiment (original vs renamed f(a, b, ...)).
-
-  renamed_accuracy<tag>    dumbbells: accuracy per model, original -> renamed, one panel per
-                           metric in accuracy_decrease<tag>.csv (pass@5 panels appear for
-                           sampled runs)
-  renamed_divergence_<metric><tag>   violins of task-level divergence (1 - similarity) for
-                           S->GT, S'->GT, S'->S, original vs renamed, per model
-  renamed_verbatim<tag>    exact copies of the canonical body, HumanEval and DyCodeEval
-
-Inputs come from data/renamed_codegen (summarize_renamed_accuracy.py,
-score_renamed_divergence.py, score_renamed_codegen.py). Each figure is written as PNG
-(slides) and PDF (paper) to results/images/.
-
-    python scripts/codegen_evaluation_scripts/plot_renamed_codegen.py                 # greedy (pass@1)
-    python scripts/codegen_evaluation_scripts/plot_renamed_codegen.py --tag _t0.2_n5  # sampled (pass@5)
-"""
+"""Plot accuracy and copy rates before and after renaming."""
 import argparse
 import csv
 import json

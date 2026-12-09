@@ -1,19 +1,4 @@
-"""Score the identifier-renaming generations (run on the Mac after pulling results).
-
-For each generation: run its tests (`passed`), compare the function body with the
-canonical body of the same condition (`verbatim` = exact copy; for `renamed` the reference
-is the renamed canonical), and edit similarity. For the `original` condition it also
-checks the generation against the existing BigCode-harness output for the same model
-(`matches_harness`) - the regression check that this pipeline reproduces the old runs.
-
-Works for greedy (one generation per prompt) and sampled runs (several per prompt, with
-a `sample` index): every sample is scored, and the summary adds unbiased pass@k.
-
-    python scripts/codegen_evaluation_scripts/score_renamed_codegen.py                                  # greedy
-    python scripts/codegen_evaluation_scripts/score_renamed_codegen.py --gen-dir data/renamed_codegen/generations_t0.2_n5
-writes <data-dir>/scored<tag>.jsonl and summary<tag>.csv, where <tag> is the part of the
-generations folder name after "generations" (e.g. "_t0.2_n5"; empty for greedy).
-"""
+"""Run task tests and compare generated bodies with the reference for each naming condition."""
 import argparse
 import json
 import sys

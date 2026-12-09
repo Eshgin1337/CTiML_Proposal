@@ -7,3 +7,8 @@ results/attention/raw/
 data/token_probs*/raw/
 __pycache__/
 .DS_Store
+.venv*/
+.env
+.env.*
+*.safetensors
+checkpoints-rebuilt.pdf

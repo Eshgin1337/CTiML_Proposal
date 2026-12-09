@@ -20,12 +20,7 @@ case "$FRACTION" in
     025pct|050pct|075pct|100pct) ;;
     *) echo "Invalid FRACTION: $FRACTION" >&2; exit 2 ;;
 esac
-# Defaults reproduce the original StarCoderBase-1B LoRA study exactly.
-# Override RUN_ROOT/MODEL_ID/MILESTONE_KIND to evaluate another run:
-#   15.5B LoRA : RUN_ROOT=.../starcoderbase_15b_dycodeeval_exact_overfit \
-#                MODEL_ID=bigcode/starcoderbase
-#   1B full FT : RUN_ROOT=.../starcoderbase_1b_full_finetune \
-#                MILESTONE_KIND=model EPOCHS="0 5 10 15 20 30 50 100 150 200"
+# Defaults match the 1B LoRA run.
 RUN_ROOT="${RUN_ROOT:-${RUNS_ROOT:-$REPO_ROOT/runs}/starcoderbase_1b_dycodeeval_exact_overfit}"
 RUN_DIR="$RUN_ROOT/$FRACTION"
 # "adapter" -> milestones/epoch_NNN_adapter passed via --peft_model

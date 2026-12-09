@@ -1,22 +1,4 @@
-"""Teacher-forced per-token probabilities of prompt + canonical body, one model.
-
-For every row of data/token_probs/inputs.jsonl, the full text (prompt + body,
-then EOS as in training) is tokenized once and run through the model. For each token
-i >= 1, conditioned on tokens < i:
-  logprob  log P(token_i)          rank     1 = model's top choice
-  entropy  of the predicted distribution (nats)
-  top      the model's 5 most likely tokens with their logprobs
-Token 0 has no context, so its fields are null. `region` marks each token as prompt,
-solution, boundary (straddles the prompt/body join), or eos.
-
-  base : --model bigcode/starcoderbase-1b
-  LoRA : --model bigcode/starcoderbase-1b --adapter <run>/100pct/milestones/epoch_200_adapter
-  full : --model <run>/100pct/milestones/epoch_200_model
-
-    python scripts/code_generation_scripts/score_token_probs.py --alias lora --model bigcode/starcoderbase-1b \
-        --adapter .../epoch_200_adapter --device cuda
-writes data/token_probs/raw/<alias>.jsonl.gz + <alias>_meta.json
-"""
+"""Score each reference token conditioned on the prompt and preceding reference tokens."""
 import argparse
 import gzip
 import hashlib

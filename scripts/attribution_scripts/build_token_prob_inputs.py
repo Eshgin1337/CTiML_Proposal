@@ -1,16 +1,4 @@
-"""Build the inputs + correctness labels for per-token probability scoring.
-
-One row per (task, variant) for the 127 eligible tasks, variant in {orig, p1..p5}:
-  orig : HumanEval prompt + canonical_solution  (== the training text for 163/164 tasks)
-  pK   : the exact DyCodeEval harness prompt ("\n".join(import_str) + "\n\n\n" + prefix)
-         + "\n" + the same HumanEval canonical_solution (entry point is preserved)
-`boundary` is the character offset where the canonical body starts.
-
-Labels come from the existing greedy runs (100pct): base = epoch 0, lora / full = epoch 200.
-
-    python scripts/attribution_scripts/build_token_prob_inputs.py
-writes data/token_probs/{inputs.jsonl, inputs.sha256, labels.jsonl}
-"""
+"""Pair HumanEval prompts and DyCodeEval rewrites with their reference bodies and execution labels."""
 import hashlib
 import json
 import os

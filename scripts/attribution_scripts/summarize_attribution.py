@@ -1,20 +1,4 @@
-"""Summarize input-token attribution: which prompt parts the canonical solution comes from.
-
-Reads results/attribution/<exp>/<model>.jsonl.gz (attribute_solution_tokens.py) and the
-inputs file. Uses the Integrated-Gradients attribution of the whole solution (`ig`), or the
-summed gradient x input matrix (`--method gxi`). Over prompt tokens only:
-  share      region's fraction of the prompt's total |attribution|           (sums to 1)
-  density    share / region's fraction of prompt tokens   (>1 = more than its size; this is
-             what makes a 3-token function name comparable to a 100-token docstring)
-Aggregates are task-level: per (model, condition, benchmark) the mean over prompts, with
-DyCodeEval's 5 perturbations averaged within each task first. Outputs, in the same folder:
-  region_shares[_gxi].csv     model x condition x benchmark x region
-  region_shares_by_copy[_gxi].csv   split by whether the model's greedy output was an exact
-                              copy of the canonical body (data/renamed_codegen/scored.jsonl)
-  keywords[_gxi].csv          docstring-prose words ranked by mean share of the prose attribution
-
-    python scripts/attribution_scripts/summarize_attribution.py [--exp token_probs_renamed] [--method ig|gxi]
-"""
+"""Summarize token attribution by prompt region and checkpoint."""
 import argparse
 import collections
 import csv

@@ -1,16 +1,5 @@
 #!/usr/bin/env python3
-"""Matched HumanEval vs DyCodeEval table for greedy-decoded contamination runs.
-
-HumanEval is restricted to the 127 DyCodeEval-eligible problems (handoff
-section 7); DyCodeEval's 635 rows are already exactly those 127 problems x 5
-perturbations, so its pass@1 is a mean of task-level means by construction.
-
-Requires score_humaneval_subset.py to have been run first with
---subdir bigcode_humaneval_greedy, which writes the per-problem cache.
-
-  python3 scripts/codegen_evaluation_scripts/summarize_greedy_contamination.py \
-      --root data/eval_results/starcoderbase_1b_full_finetune --label "1B full FT"
-"""
+"""Compare greedy accuracy across matched HumanEval tasks and DyCodeEval rewrites."""
 
 import argparse
 import json

@@ -1,20 +1,5 @@
 #!/usr/bin/env python3
-"""Recover per-problem HumanEval pass/fail so scores can be restricted to the
-127-problem DyCodeEval-eligible subset.
-
-The harness metrics.json files only store aggregates over all 164 HumanEval
-problems, which cannot be compared apples-to-apples against DyCodeEval (which
-covers only the 127 problems having at least 5 valid perturbations). This
-script re-executes the already-saved generations, records pass/fail per
-problem per sample, and caches the result so it only has to run once.
-
-Execution matches the DyCodeEval task's settings (3.0s timeout) so the two
-benchmarks are scored under identical conditions.
-
-Usage:
-  python3 scripts/codegen_evaluation_scripts/score_humaneval_subset.py               # all 36 epochs
-  python3 scripts/codegen_evaluation_scripts/score_humaneval_subset.py --only 100pct/200   # one epoch
-"""
+"""Score HumanEval completions on the subset of tasks with five DyCodeEval rewrites."""
 
 import argparse
 import json

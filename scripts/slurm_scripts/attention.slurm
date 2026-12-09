@@ -11,17 +11,7 @@
 #SBATCH --array=0-2
 #SBATCH --output=logs/attention_%A_%a.out
 #SBATCH --error=logs/attention_%A_%a.err
-#
-# Attention from the canonical solution onto the prompt tokens (teacher-forced, eager attention),
-# StarCoderBase-$SIZE, $FRACTION (default 1b, 100pct):
-#   array 0 = base (epoch 0), 1 = LoRA, 2 = full fine-tune (epoch $EPOCH, default 200)
-# Input: data/$EXP/inputs.jsonl (default token_probs_renamed: original + renamed prompts,
-# HumanEval + DyCodeEval). Output: results/attention/ (results/attention/$EXP/ for other EXPs),
-# alias <size>_<kind> (+ _epNNN when EPOCH != 200). Resumable.
-#
-#   sbatch --exclude=evc11 --export=ALL,SIZE=3b scripts/slurm_scripts/attention.slurm
-#   sbatch --exclude=evc11 --array=1-2 --export=ALL,SIZE=3b,EPOCH=50 scripts/slurm_scripts/attention.slurm
-#   sbatch --exclude=evc11 --export=ALL,SIZE=3b,EXP=docstring_swap scripts/slurm_scripts/attention.slurm   # control
+# Extract attention for 1B or 3B. Array indices 0, 1 and 2 select base, LoRA and full.
 
 set -euo pipefail
 REPO_ROOT="${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"   # submit from the repo root

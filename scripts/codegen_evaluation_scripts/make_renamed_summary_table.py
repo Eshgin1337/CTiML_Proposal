@@ -1,13 +1,4 @@
-"""Summary table: pass@1 and pass@5 (original / renamed / drop) per model and benchmark.
-
-Reads data/renamed_codegen/accuracy_decrease<tag>.csv (summarize_renamed_accuracy.py)
-and writes summary_table<tag>.{md,csv,tex} next to it. Rows: Full FT, PEFT, Base, each with
-HumanEval, DyCodeEval (per perturbation, averaged within task) and DyCodeEval any-of-5
-(task solved if any of its 5 perturbations is solved; pass@1 = one sample per perturbation,
-pass@5 = any of the 5 samples). Values are % over 127 tasks; drop in percentage points.
-
-    python scripts/codegen_evaluation_scripts/make_renamed_summary_table.py --tag _t0.2_n5
-"""
+"""Tabulate pass@1 and pass@5 before and after identifier renaming."""
 import argparse
 import csv
 from pathlib import Path

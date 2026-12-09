@@ -20,12 +20,7 @@ REPO_ROOT="${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"   # submit from the repo roo
 BIGCODE_PYTHON="${PYTHON:-${VENV:-$HOME/envs/ctiml}/bin/python}"
 BIGCODE_HARNESS="${BIGCODE_HARNESS:-$HOME/bigcode-evaluation-harness}"
 MANIFEST="$REPO_ROOT/data/manifests/dynamic_humaneval_Claude3.5_Sonnet_first5.json"
-# Defaults reproduce the original StarCoderBase-1B LoRA study exactly.
-# Override RUN_ROOT/MODEL_ID/MILESTONE_KIND to evaluate another run:
-#   15.5B LoRA : RUN_ROOT=.../starcoderbase_15b_dycodeeval_exact_overfit \
-#                MODEL_ID=bigcode/starcoderbase
-#   1B full FT : RUN_ROOT=.../starcoderbase_1b_full_finetune \
-#                MILESTONE_KIND=model EPOCHS="0 5 10 15 20 30 50 100 150 200"
+# Defaults match the 1B LoRA run.
 RUN_ROOT="${RUN_ROOT:-${RUNS_ROOT:-$REPO_ROOT/runs}/starcoderbase_1b_dycodeeval_exact_overfit}"
 RUN_DIR="$RUN_ROOT/$FRACTION"
 # "adapter" -> milestones/epoch_NNN_adapter passed via --peft_model
@@ -35,21 +30,10 @@ TOKEN_FILE="${HF_TOKEN_FILE:-$HOME/.cache/huggingface/token}"
 MODEL_ID="${MODEL_ID:-bigcode/starcoderbase-1b}"
 EPOCHS="${EPOCHS:-0 5 10 20 30 50 100 150 200}"
 
-# FIX: was 8192 (16x the HumanEval run's 512). With do_sample on a 1B base
-# model that rarely emits a clean stop token, worst-case generations ran to
-# 8192 tokens x 5 samples x 635 prompts on a single GPU, which is why nothing
-# ever finished. Matched back to the HumanEval run's 512 for consistency
-# between the two evaluations (same model, same-length prompts since
-# DyCodeEval prompts are perturbed HumanEval problems).
+# Match the HumanEval generation budget.
 MAX_LEN_GEN="${MAX_LEN_GEN:-512}"
 
-# FIX: BigCode harness only ever writes generations/metrics after the ENTIRE
-# task finishes, so a long job with no checkpointing loses every completion
-# it produced if it's killed or times out. --save_every_k_tasks tells
-# evaluator.py to flush an "*_intermediate.json" file every N of the 635
-# prompts (each prompt yields all its samples in one batch, since
-# batch_size == n_samples here), so a killed job can resume instead of
-# restarting from zero.
+# Save intermediate generations so an interrupted job can resume.
 SAVE_EVERY_K="${SAVE_EVERY_K:-25}"
 
 # Samples drawn per perturbation prompt. N_SAMPLES=1 is the fast pass

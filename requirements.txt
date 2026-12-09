@@ -9,10 +9,5 @@ safetensors==0.8.0
 tokenizers==0.22.2
 # deepspeed==0.19.7   # only for finetune_full_deepspeed.slurm
 
-# CPU side (scoring, summaries, plots)
-pandas
-numpy
-scipy
-rapidfuzz>=3.13
-matplotlib
-code-bert-score==0.4.1   # only for score_renamed_divergence.py --metric codebert
+-r requirements-analysis.txt
+# Optional divergence metric: pip install code-bert-score==0.4.1

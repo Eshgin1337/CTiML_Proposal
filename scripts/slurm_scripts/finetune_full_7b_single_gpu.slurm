@@ -11,19 +11,6 @@
 #SBATCH --output=logs/scb7b_fullft1_%j.out
 #SBATCH --error=logs/scb7b_fullft1_%j.err
 
-# Full-parameter fine-tuning of StarCoderBase-7B on ONE GPU, no DeepSpeed.
-#
-# AdamW would need ~117 GB (two FP32 moments per parameter) and so required
-# ZeRO-3 sharding. Adafactor's state is factored to row/column vectors, which
-# drops the requirement to ~58 GB: params 29 + grads 29. That fits one H100,
-# removing the distributed launcher, the rank races and the DeepSpeed install
-# from the critical path entirely.
-#
-# It also runs at global batch 1, matching the StarCoderBase-1B full
-# fine-tune exactly -- unlike the 2-GPU ZeRO-3 plan, which forced batch 2.
-#
-#   sbatch --export=ALL,FRACTION=1.00 scripts/slurm_scripts/finetune_full_7b_single_gpu.slurm
-
 set -euo pipefail
 
 REPO_ROOT="${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"   # submit from the repo root

@@ -1,9 +1,4 @@
-"""DyCodeEval paper-style evaluation using the BigCode harness pipeline.
-
-Each of 127 eligible HumanEval tasks contributes five fixed perturbations from
-the supplied manifest. Multiple ordered completions may be sampled for each
-perturbation.
-"""
+"""Evaluate five fixed rewrites per HumanEval task with the BigCode harness."""
 
 import json
 from collections import defaultdict

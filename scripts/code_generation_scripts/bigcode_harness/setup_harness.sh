@@ -10,7 +10,11 @@ DEST="${1:-$HOME/bigcode-evaluation-harness}"
 [[ -d "$DEST" ]] || git clone https://github.com/bigcode-project/bigcode-evaluation-harness.git "$DEST"
 cd "$DEST"
 git checkout 8fc5bae          # commit the study used
-git apply "$HERE/harness.patch"
+if ! git apply --reverse --check "$HERE/harness.patch" 2>/dev/null; then
+    git apply "$HERE/harness.patch"
+fi
 cp "$HERE/dycodeeval.py" bigcode_eval/tasks/dycodeeval.py
-pip install -e .
+mkdir -p data
+gzip -c "$HERE/../../../data/HumanEval.jsonl" > data/HumanEval.jsonl.gz
+python -m pip install -e .
 python -c "from bigcode_eval.tasks import ALL_TASKS; assert 'dycodeeval-paper' in ALL_TASKS; print('ok: dycodeeval-paper registered')"

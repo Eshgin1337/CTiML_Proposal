@@ -1,28 +1,5 @@
 #!/usr/bin/env python3
-"""Full (non-PEFT) causal-LM contamination fine-tuning of StarCoderBase.
-
-Companion to peft_finetune_starcoderbase_humaneval_contamination.py. The task
-selection is deliberately identical -- shuffle(selection_seed).select(range(n))
-over HeyixInn0/Reorganized-humaneval -- so a full fine-tune and a LoRA run at
-the same fraction leak exactly the same problems and remain comparable.
-
-What differs from the PEFT script, and why:
-
-  * Every parameter trains, so there is no LoRA rank/target-module ceiling.
-  * Parameters are held in FP32 with BF16 autocast. Do NOT switch to true
-    BF16 parameter storage: BF16 has an 8-bit mantissa (~4e-3 relative
-    resolution) and at lr~1e-5 the update-to-weight ratio falls below it, so
-    optimizer steps silently round away to nothing. FP32 AdamW on a 1B model
-    is ~17.6 GB of state, which fits an H100 with room to spare.
-  * Padding is masked out of the loss and a single real EOS is appended
-    (--label-padding / --no-append-eos restore the old behavior).
-  * lr_scheduler_type and max_steps are set explicitly rather than inherited
-    from HF defaults, which is what made --resume useless on the PEFT runs.
-
-The L2-SP scaffolding is present but inert at the default --l2-sp-lambda 0.0.
-Anchors are still snapshotted so the unregularized control reports the same
-parameter-displacement diagnostics as a later regularized run.
-"""
+"""Fine-tune all StarCoderBase parameters on a selected fraction of HumanEval."""
 
 from __future__ import annotations
 
@@ -44,9 +21,7 @@ def is_main_process():
 
 
 def atomic_json(path, value):
-    # Only rank 0 writes. Under torchrun every rank runs main(), so without
-    # this guard both ranks race on the same ".tmp" path: whichever renames
-    # first leaves the other with FileNotFoundError at replace().
+    # Only rank zero writes the shared metadata file.
     if not is_main_process():
         return
     path = Path(path)
@@ -55,9 +30,7 @@ def atomic_json(path, value):
     temporary.replace(path)
 
 
-# --------------------------------------------------------------------------
 # Data
-# --------------------------------------------------------------------------
 
 class SolutionDataset:
     """Pre-tokenized solutions, padded per batch rather than to max_length."""
@@ -118,9 +91,7 @@ class CausalLMCollator:
         return batch
 
 
-# --------------------------------------------------------------------------
 # L2-SP (inert at lambda = 0, kept for the regularized follow-up)
-# --------------------------------------------------------------------------
 
 def snapshot_trainable_parameters(model, *, pin_memory=False):
     """Keep the pretrained L2-SP anchor in CPU memory, not accelerator memory."""
@@ -230,7 +201,6 @@ def l2_sp_statistics(model, anchors, coefficient):
     }
 
 
-# --------------------------------------------------------------------------
 
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -483,10 +453,7 @@ def main():
         print("WARNING: true BF16 master weights; small updates may round to zero.",
               flush=True)
     dtype = torch.float32 if args.param_dtype == "float32" else torch.bfloat16
-    # The dtype kwarg was renamed: <4.56 accepts only `torch_dtype` (and
-    # silently ignores a bare `dtype`, loading FP32 by surprise), >=4.56
-    # deprecates `torch_dtype` in favor of `dtype`. Pick by version so the
-    # request is always honored and never warns.
+    # Transformers renamed torch_dtype to dtype in version 4.56.
     dtype_kwarg = (
         "dtype"
         if tuple(int(part) for part in transformers.__version__.split(".")[:2]) >= (4, 56)

@@ -1,16 +1,4 @@
-"""Export the renamed dataset as one Python file per problem -> renamed_dataset/.
-
-  renamed_dataset/HumanEval/HumanEval_<k>.py            renamed HumanEval prompt + canonical solution
-  renamed_dataset/DyCodeEval/HumanEval_<k>/p<m>.py      renamed DyCodeEval perturbation + canonical solution
-  renamed_dataset/mapping.json                          per task: entry name -> f, parameters -> a, b, ...
-
-Each file is exactly the prompt the model is given (`gen_prompt` in
-data/renamed_codegen/inputs.jsonl - for DyCodeEval that is the dataset `prefix`,
-as in the harness) followed by the renamed canonical body.
-Built from the validated inputs, so run scripts/code_generation_scripts/build_renamed_inputs.py first.
-
-    python scripts/code_generation_scripts/export_renamed_dataset.py
-"""
+"""Export each renamed prompt and reference solution as a Python file."""
 import ast
 import json
 import shutil

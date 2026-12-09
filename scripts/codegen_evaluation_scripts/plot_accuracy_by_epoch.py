@@ -1,19 +1,5 @@
 #!/usr/bin/env python3
-"""HumanEval vs DyCodeEval pass@1 across contamination epochs.
-
-One panel per run, one output file per leakage fraction. HumanEval is
-restricted to the 127 DyCodeEval-eligible problems (handoff section 7) so the
-two curves are measured on the same problems; DyCodeEval's 635 rows are those
-127 problems x 5 perturbations, so its pass@1 is already a task-level mean.
-
-HumanEval numbers come from score_humaneval_subset.py's per-problem cache,
-which must be built first with --subdir bigcode_humaneval_greedy.
-
-  python3 scripts/codegen_evaluation_scripts/plot_accuracy_by_epoch.py \
-      --run data/eval_results/starcoderbase_1b_dycodeeval_exact_overfit "StarCoderBase-1B" \
-      --run data/eval_results/starcoderbase_15b_dycodeeval_exact_overfit "StarCoderBase-15.5B" \
-      --fraction 100pct --output-prefix results/images/accuracy_peft_100pct
-"""
+"""Plot HumanEval and DyCodeEval pass@1 over training epochs."""
 
 import argparse
 import json

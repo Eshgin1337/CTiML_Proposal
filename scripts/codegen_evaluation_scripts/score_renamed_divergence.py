@@ -1,25 +1,4 @@
-"""Solution divergence, original vs renamed: edit distance or CodeBERTScore.
-
-Uses the project's definitions (build_contaminated_solution_similarity.py): only the target
-function BODY is compared (signature and docstring stripped), similarity is
-`fuzz.ratio / 100` (edit) or CodeBERTScore F1 (codebert), divergence = 1 - similarity,
-and every aggregate is a task-level mean. Per model x condition x task:
-  S  -> GT   HumanEval generation      vs canonical body
-  S' -> GT   DyCodeEval generations    vs canonical body (mean over the 5 perturbations)
-  S' -> S    DyCodeEval generations    vs HumanEval generation(s) of the same task
-GT is the canonical body of the same condition (the renamed canonical for `renamed`), so a
-renamed verbatim copy scores 1.0. With several samples per prompt (pass@k runs), S->GT and
-S'->GT average over samples, and S'->S averages over all (S', S) sample pairs. An empty
-body scores 0.
-
-Input: <data-dir>/scored<tag>.jsonl from score_renamed_codegen.py (it holds each sample's
-extracted `generated_body`) and <data-dir>/inputs.jsonl.
-
-    python scripts/codegen_evaluation_scripts/score_renamed_divergence.py --metric edit
-    python scripts/codegen_evaluation_scripts/score_renamed_divergence.py --metric codebert --device mps
-    python scripts/codegen_evaluation_scripts/score_renamed_divergence.py --metric edit --tag _t0.2_n5
-writes <data-dir>/divergence<tag>_<metric>_{pairs,task_scores,summary}.csv
-"""
+"""Compare original and renamed completions using edit distance or CodeBERTScore."""
 import argparse
 import collections
 import csv

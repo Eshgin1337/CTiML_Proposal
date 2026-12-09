@@ -1,14 +1,4 @@
-"""List LoRA-memorized DyCodeEval perturbations -> memorized_instances.txt.
-
-Subset per model size (greedy, 100pct leakage, 127 eligible tasks): the base model
-(epoch 0) fails the original HumanEval prompt AND all 5 perturbations, while the
-LoRA model (epoch 200) passes 1-4 of the 5 perturbations (mixed outcome, so each task
-has both passing and failing perturbations; --include-all-pass also admits 5/5). Within that subset a
-perturbation counts as memorized only if its extracted function body is an exact
-string copy of the canonical body -- no renamed variables, no whitespace changes.
-
-    python scripts/codegen_evaluation_scripts/build_memorized_instances.py [--include-all-pass]
-"""
+"""List DyCodeEval rewrites for which the LoRA checkpoint reproduces the reference."""
 import argparse
 import json
 import sys

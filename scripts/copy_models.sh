@@ -1,15 +1,10 @@
 #!/usr/bin/env bash
-# Copy Eshgin's trained checkpoints (milestones + run metadata) into your RUNS_ROOT on Newton.
-# Skips trainer_checkpoints/ and final_adapter/ (resume state, not needed for inference).
-#
-#   bash scripts/copy_models.sh                         # 100pct of every trained run (~25 GB)
-#   FRACTIONS="025pct 050pct 075pct 100pct" bash scripts/copy_models.sh   # all leakage levels (~110 GB)
-#   RUNS="starcoderbase_1b_full_finetune" bash scripts/copy_models.sh     # one run only
+# Copy trained milestones from a shared checkpoint directory.
 set -euo pipefail
 
-SRC="${SRC:-/lustre/fs1/home/es256599/FSE_27/important_files/results_new}"
+SRC="${SRC:?set SRC to the shared checkpoint directory}"
 RUNS_ROOT="${RUNS_ROOT:-$(pwd)/runs}"
-RUNS="${RUNS:-starcoderbase_1b_dycodeeval_exact_overfit starcoderbase_1b_full_finetune starcoderbase_7b_dycodeeval_exact_overfit starcoderbase_15b_dycodeeval_exact_overfit}"
+RUNS="${RUNS:-starcoderbase_1b_dycodeeval_exact_overfit starcoderbase_1b_full_finetune starcoderbase_7b_dycodeeval_exact_overfit starcoderbase_7b_full_finetune starcoderbase_3b_dycodeeval_exact_overfit starcoderbase_3b_full_finetune}"
 FRACTIONS="${FRACTIONS:-100pct}"
 
 mkdir -p "$RUNS_ROOT"

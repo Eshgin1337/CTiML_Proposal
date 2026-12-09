@@ -11,20 +11,6 @@
 #SBATCH --output=logs/scb7b_fullftF_%j.out
 #SBATCH --error=logs/scb7b_fullftF_%j.err
 
-# Full-parameter fine-tuning of StarCoderBase-7B with PyTorch FSDP.
-#
-# Matches the StarCoderBase-1B full fine-tune exactly on optimizer (AdamW,
-# fused), dtype (FP32 params + BF16 autocast), LR (1e-5 constant), objective,
-# milestones and seeds. FSDP full_shard splits params/grads/optimizer across
-# 2 GPUs: ~117 GB total, ~58 GB per card.
-#
-# THE ONE DIFFERENCE from the 1B run: FSDP is data parallel, so the global
-# batch is 2 rather than 1, giving 16,400 optimizer steps instead of 32,800.
-# No single GPU holds AdamW state for a 7B model, so this is unavoidable if
-# the optimizer is to stay the same. Native PyTorch -- no DeepSpeed.
-#
-#   sbatch --export=ALL,FRACTION=1.00 scripts/slurm_scripts/finetune_full_7b_fsdp.slurm
-
 set -euo pipefail
 
 REPO_ROOT="${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"   # submit from the repo root

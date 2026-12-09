@@ -1,21 +1,4 @@
-"""Accuracy decrease from renaming (original vs renamed), per model, with task-level CIs.
-
-Reads <data-dir>/scored<tag>.jsonl from score_renamed_codegen.py (greedy: 1 sample per
-prompt; sampled: n per prompt). All metrics are task-level (127 tasks), so the 5
-perturbations of a task are never treated as independent:
-  HumanEval pass@1, pass@5             the task's HumanEval prompt (pass@5 needs n >= 5)
-  DyCodeEval pass@1, pass@5            mean over the task's 5 perturbations
-  DyCodeEval any-of-5                  any perturbation solved with one sample each
-                                       (sampled runs: averaged over the sample index)
-  DyCodeEval any-of-5 @ any sample     any perturbation solved by any sample (n > 1 only)
-pass@k is the unbiased estimator (Chen et al., 2021). The drop is original - renamed in
-percentage points, with a 95% bootstrap CI over tasks; lost/gained and McNemar's p are
-given for metrics that are 0/1 per task, Wilcoxon signed-rank p otherwise.
-
-    python scripts/codegen_evaluation_scripts/summarize_renamed_accuracy.py                 # greedy
-    python scripts/codegen_evaluation_scripts/summarize_renamed_accuracy.py --tag _t0.2_n5  # sampled
-writes <data-dir>/accuracy_decrease<tag>.csv
-"""
+"""Estimate paired accuracy changes and task-level confidence intervals after renaming."""
 import argparse
 import collections
 import csv

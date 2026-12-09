@@ -11,18 +11,6 @@
 #SBATCH --output=logs/scb7b_fullft_%j.out
 #SBATCH --error=logs/scb7b_fullft_%j.err
 
-# Full-parameter fine-tuning of StarCoderBase-7B via DeepSpeed ZeRO-3.
-#
-# Sized for this cluster: nodes carry at most 2 GPUs, which rules out the
-# 15.5B (248 GB of FP32 AdamW state needs 4+ GPUs). The 7B needs ~117 GB,
-# which shards to ~58 GB per GPU across 2xH100 -- the largest full fine-tune
-# that fits here.
-#
-#   sbatch --export=ALL,FRACTION=1.00 scripts/slurm_scripts/finetune_full_deepspeed.slurm
-#
-# Global batch is NUM_GPUS x 1 = 2 (ZeRO-3 is data parallel), versus 1 for the
-# StarCoderBase-1B full fine-tune. 16,400 optimizer steps at 100pct leakage.
-
 set -euo pipefail
 
 REPO_ROOT="${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"   # submit from the repo root

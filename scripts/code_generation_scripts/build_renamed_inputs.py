@@ -1,35 +1,4 @@
-"""Build the identifier-renaming codegen dataset (original vs renamed), with validation.
-
-For the 127 eligible tasks x {orig HumanEval, p1..p5 DyCodeEval} = 762 prompts, emit two
-conditions: `original` (unchanged, regenerated in the same pipeline as a control) and
-`renamed`:
-  * the entry function is renamed to `f` (signature, docstring examples/doctests,
-    recursive calls in the canonical solution)
-  * its parameters are renamed to a, b, c, ... in signature order, skipping any letter
-    already used as an identifier in that task's prompt or canonical solution
-  * helper functions are left untouched (names, parameters, bodies)
-
-Docstring rules (only the entry function's docstring is edited):
-  * entry name: renamed wherever it appears as a whole word if it is identifier-like
-    (contains `_`, a digit, or inner capitals, or is not an English word); if it is an
-    English word (e.g. `derivative`, `longest`), only where it is used as a name:
-    followed by `(` or preceded by "function "
-  * parameters: renamed wherever they appear as a whole word if identifier-like
-    (single letters, `lst`, `arr`, `planet1`, ...); English-word parameters (`numbers`,
-    `string`, `text`, ...) are left in prose, where they read as ordinary words
-Every substitution and every remaining old-name mention is written to the audit file.
-
-Validation (the script exits non-zero if any fails):
-  1. renamed prompt + renamed canonical parses, and its Python token stream equals the
-     original's with exactly the mapped NAME tokens changed (docstring excepted)
-  2. helper functions are byte-identical
-  3. the renamed canonical solution passes the renamed tests, and the original passes
-     the original tests, for all 762 prompts (executed)
-  4. no old entry name survives outside documented English-prose mentions
-
-    python scripts/code_generation_scripts/build_renamed_inputs.py
-writes data/renamed_codegen/{inputs.jsonl, inputs.sha256, audit.md, validation.json}
-"""
+"""Rename entry functions and parameters, then validate the references against the renamed tests."""
 import ast
 import hashlib
 import io

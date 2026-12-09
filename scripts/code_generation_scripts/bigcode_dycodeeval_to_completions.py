@@ -1,18 +1,5 @@
 #!/usr/bin/env python3
-"""Convert BigCode DyCodeEval generations into evaluate_dycodeeval_pass5 input.
-
-The BigCode harness writes generations_dycodeeval-paper.json: 635 rows, each a
-list of n_samples completions, ordered as each of the 127 eligible problems
-followed by its 5 mutations (handoff section 7). evaluate_dycodeeval_pass5.py
-instead expects the vLLM-native JSONL, keyed by dataset_row_index.
-
-This bridges the two so the existing, already-validated executor produces
-per-generation pass/fail for BigCode runs -- no second scorer to keep in sync.
-
-  python3 scripts/code_generation_scripts/bigcode_dycodeeval_to_completions.py \
-      --generations <...>/generations_dycodeeval-paper.json \
-      --out /tmp/completions.jsonl
-"""
+"""Convert harness generations to the completion format used by the DyCodeEval scorer."""
 
 import argparse
 import json

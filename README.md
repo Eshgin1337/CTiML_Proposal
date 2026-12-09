@@ -9,6 +9,23 @@ DyCodeEval rewrites ("perturbations") still let the model reproduce the memorize
 signals (embedding similarity, attention, solution log-likelihood) that separate leaky perturbations from
 effective ones. Proposal: [`project_proposal.pdf`](project_proposal.pdf).
 
+[Final report (PDF)](report/report.pdf) · [LaTeX source](report/report.tex) · [Report build instructions](report/BUILD.txt)
+
+## Reproduce the report on a CPU
+
+From the project directory, run the following commands with Python 3.11. They use the included per-prompt scores and attention records. No model download, cluster account, or training is required.
+
+```bash
+python3.11 -m venv .venv-analysis
+source .venv-analysis/bin/activate
+python -m pip install -r requirements-analysis.txt
+python report/analyze.py --repo . --artifacts results --embeddings report/audit_embeddings
+python report/robustness.py --repo . --artifacts results
+python report/checkpoint_figure.py . checkpoints-rebuilt.pdf
+```
+
+The first command after installation prints paired accuracy drops, attention by region, classifier scores, and rewrite selection results. For 1B full fine-tuning it reports a 42.4-point drop on rewrites after renaming. The second prints grouped confidence intervals and checks for partial exposure, sampled copying, and transfer to 7B. Look for 357 exact copies with original names and 85 with generic names among the 635 rewrites at 1B full fine-tuning. The final command rebuilds Figure 2.
+
 ## Layout
 
 ```
@@ -23,26 +40,42 @@ Not included: model checkpoints (`runs/`), per-head attention tensors, logs.
 
 ## Installation
 
-Python 3.11, CUDA 12.6, one NVIDIA H100 80 GB GPU per job (scoring and summaries run on CPU).
+For training and generation we used Python 3.11, Linux, CUDA 12.6, and one NVIDIA H100 with 80 GB of memory per main training job. The 7B full run reserves 96 GB of host memory and needs at least 180 GB of free disk space for milestones. Run these commands from the project root in a fresh shell:
 
 ```bash
-git clone https://github.com/Eshgin1337/CTiML_Proposal.git CTiML && cd CTiML
-python3.11 -m venv ~/envs/ctiml && source ~/envs/ctiml/bin/activate
-pip install -r requirements.txt
-bash scripts/code_generation_scripts/bigcode_harness/setup_harness.sh   # BigCode harness + our task/patch
-hf auth login     # after accepting the licence on huggingface.co/bigcode/starcoderbase-{1b,3b,7b}
+python3.11 -m venv ~/envs/ctiml
+source ~/envs/ctiml/bin/activate
+python -m pip install -r requirements.txt
+export HF_HOME="$HOME/hf_cache"
+export HF_TOKEN_FILE="$HF_HOME/token"
+hf auth login
+hf download bigcode/starcoderbase-1b
+python -c "from datasets import load_dataset; load_dataset('HeyixInn0/Reorganized-humaneval', split='train'); load_dataset('CM/Dynamic_HumanEvalZero', split='Claude3.5_Sonnet')"
 ```
+
+Accept the StarCoderBase access terms on Hugging Face using the same account before downloading. Repeat the download for `bigcode/starcoderbase-3b` and `bigcode/starcoderbase-7b` when running those experiments. On Newton, populate the cache on a login node and export the same cache and token-file paths when submitting jobs. Only the checkpoint-curve jobs use the patched harness. Install it in the GPU environment with `bash scripts/code_generation_scripts/bigcode_harness/setup_harness.sh`.
 
 ## Data, models and checkpoints
 
-- **Included in `data/`:** all prompts and labels used for generation, scoring and attention, with SHA-256
-  checksums. Rebuild them with `build_renamed_inputs.py`, `build_docstring_swap_inputs.py`
-  (`scripts/code_generation_scripts/`) and `build_token_prob_renamed_inputs.py` (`scripts/attribution_scripts/`).
-- **Downloaded from Hugging Face:** training data `HeyixInn0/Reorganized-humaneval`; DyCodeEval
-  perturbations `CM/Dynamic_HumanEvalZero` (split `Claude3.5_Sonnet`); base models
-  `bigcode/starcoderbase-{1b,3b,7b}`.
-- **Checkpoints:** not included (about 22 GB for 1B full FT alone). Reproduce them with step 1 below.
-  On the UCF Newton cluster, team members can copy the trained ones with `bash scripts/copy_models.sh`.
+We train on all 164 original HumanEval programs for the full-exposure runs. The released DyCodeEval split provides at least five rewrites for 127 of them. The manifest in `data/manifests/` records the five chosen rewrites for each task. Crossing the 127 originals and 635 rewrites with two naming conditions gives 1,524 prompts. Preprocessing preserves the tests and reference bodies under each identifier mapping. The docstring-swap control pairs each signature with the previous task’s docstring.
+
+The prepared inputs are included. To verify their checksums from the project root:
+
+```bash
+for dataset in renamed_codegen docstring_swap token_probs_renamed; do
+    (cd "data/$dataset" && shasum -a 256 -c inputs.sha256)
+done
+```
+
+To rebuild them after caching the datasets, run the following commands in the GPU environment. The builders validate the reference programs against the task tests. The last builder reads the saved greedy execution labels.
+
+```bash
+python scripts/code_generation_scripts/build_renamed_inputs.py
+python scripts/code_generation_scripts/build_docstring_swap_inputs.py
+python scripts/attribution_scripts/build_token_prob_renamed_inputs.py
+```
+
+The checkpoint directories are generated by training. Use the jobs below to recreate them. If you already have access to a shared copy, run `SRC=/path/to/checkpoints bash scripts/copy_models.sh`. The CPU analysis uses the scores from those checkpoints directly.
 
 ## Running the experiments
 
@@ -51,12 +84,12 @@ the repository root. The jobs run offline, so download models and datasets first
 
 ```bash
 # 1. Contaminate (fine-tune on HumanEval, 100% leakage, 200 epochs)
-sbatch --export=ALL,SIZE=3b,FRACTION=1.00 scripts/slurm_scripts/finetune_lora.slurm
-sbatch --export=ALL,SIZE=3b,FRACTION=1.00 scripts/slurm_scripts/finetune_full.slurm
+sbatch --export=ALL,SIZE=1b,FRACTION=1.00 scripts/slurm_scripts/finetune_lora.slurm
+sbatch --export=ALL,SIZE=1b,FRACTION=1.00 scripts/slurm_scripts/finetune_full.slurm
 sbatch --export=ALL,FRACTION=1.00 scripts/slurm_scripts/finetune_full_7b_single_gpu.slurm
 
 # 2. Generate code: per-epoch harness curves, and original vs renamed prompts
-sbatch --export=ALL,DECODING=greedy,RUN_ROOT=$PWD/runs/starcoderbase_3b_full_finetune,MODEL_ID=bigcode/starcoderbase-3b,MILESTONE_KIND=model,EPOCHS="0 5 10 15 20 30 50 100 150 200" scripts/slurm_scripts/codegen_humaneval_harness.slurm
+sbatch --export=ALL,DECODING=greedy,RUN_ROOT=$PWD/runs/starcoderbase_1b_full_finetune,MODEL_ID=bigcode/starcoderbase-1b,MILESTONE_KIND=model,EPOCHS="0 5 10 15 20 30 50 100 150 200" scripts/slurm_scripts/codegen_humaneval_harness.slurm
 sbatch --array=0-2 --export=ALL,SIZE=1b scripts/slurm_scripts/codegen_renamed.slurm
 sbatch --array=0-2 --export=ALL,SIZE=1b,N_SAMPLES=5,TEMPERATURE=0.2,GEN_SUBDIR=generations_t0.2_n5 scripts/slurm_scripts/codegen_renamed.slurm
 sbatch --array=0-2 --export=ALL,SIZE=1b,EXP=docstring_swap scripts/slurm_scripts/codegen_renamed.slurm
@@ -64,13 +97,27 @@ sbatch --array=0-2 --export=ALL,SIZE=1b,EXP=docstring_swap scripts/slurm_scripts
 # 3. Evaluate (CPU): run tests, exact copies, edit similarity, summaries
 python scripts/codegen_evaluation_scripts/score_renamed_codegen.py
 python scripts/codegen_evaluation_scripts/summarize_renamed_accuracy.py
-python scripts/codegen_evaluation_scripts/score_humaneval_subset.py --root runs/starcoderbase_3b_full_finetune --subdir bigcode_humaneval_greedy
+python scripts/codegen_evaluation_scripts/score_humaneval_subset.py --root runs/starcoderbase_1b_full_finetune --subdir bigcode_humaneval_greedy
 
 # 4. Teacher-forced solution log-probabilities and attention
-sbatch --export=ALL,SIZE=1b scripts/slurm_scripts/token_probs.slurm
-sbatch --export=ALL,SIZE=3b scripts/slurm_scripts/attention.slurm
-sbatch --export=ALL,SIZE=7b scripts/slurm_scripts/attention_7b.slurm
+sbatch --export=ALL,SIZE=1b,EXP=token_probs_renamed scripts/slurm_scripts/token_probs.slurm
+sbatch --array=0-2 --export=ALL,SIZE=1b scripts/slurm_scripts/attention.slurm
+sbatch --array=0-2 --export=ALL,SIZE=3b scripts/slurm_scripts/attention.slurm
+sbatch --array=0-2 --export=ALL,SIZE=7b scripts/slurm_scripts/attention_7b.slurm
 ```
+
+Complete training before submitting a job that reads its checkpoints. For 3B attention, repeat the LoRA and full training commands with `SIZE=3b`. For 7B, use `SIZE=7b` for LoRA and the dedicated single-GPU job for full tuning. Set `SIZE=7b` on the generation array for the 7B renaming comparison. Generation resumes by prompt ID. Use a fresh `GEN_SUBDIR` to generate independently of the archived completions and pass that directory to the scorer with `--gen-dir`. For new generated code, run the execution scorer in an isolated environment with no credentials or network access.
+
+To regenerate the 1B predictors from trained models, use the same GPU environment and the token-probability job above:
+
+```bash
+python scripts/attribution_scripts/score_description_embeddings.py --adapter runs/starcoderbase_1b_dycodeeval_exact_overfit/100pct/milestones/epoch_200_adapter --out-dir runs/embedding-scores
+python scripts/attribution_scripts/score_description_embeddings.py --full-model runs/starcoderbase_1b_full_finetune/100pct/milestones/epoch_200_model --out-dir runs/embedding-scores
+python report/analyze.py --repo . --artifacts results --embeddings runs/embedding-scores
+python report/reference_baselines.py --repo . --raw data/token_probs_renamed/raw --output runs/reference_baselines.csv
+```
+
+The last command downloads the pinned MiniLM encoder and writes the sentence-similarity and Min-K features. The matching archived features are in `report/reference_baselines.csv`.
 
 **Inference on single prompts** (ids from `data/renamed_codegen/inputs.jsonl`):
 
@@ -92,6 +139,8 @@ memorized solution for perturbation 2 and writes different code for perturbation
 | Optimizer | AdamW, lr 5e-5, linear | AdamW, lr 1e-5, constant (7B: Adafactor) |
 | Training | 200 epochs, batch 1, max length 512, fp16 | 200 epochs, batch 1, max length 512, fp32, gradient checkpointing for 3B/7B |
 | Seeds | selection 66, training 66 | selection 66, training 66 |
+
+Classifier evaluation keeps all five rewrites of a task in one fold and uses five folds with shuffle seeds 0–4. The report resamples tasks 10,000 times with seed 66.
 
 Generation: greedy, or 5 samples at temperature 0.2, top-p 0.95; seed 0. A perturbation is labelled
 **leaky** when the generated body is a verbatim copy of the canonical one or has edit similarity ≥ 0.95.
@@ -129,8 +178,7 @@ task-bootstrap confidence intervals are in `results/7b_eval/accuracy_decrease.cs
 renaming removes most of it. Exact copies on DyCodeEval prompts fall from 56% to 13% at 1B and from 48% to
 21% at 7B (`data/renamed_codegen/summary.csv`, `results/7b_eval/summary.csv`).
 
-**Attention lift** (a region's share of attention ÷ its share of prompt tokens; last layer quartile,
-original HumanEval prompts, first token removed)
+**Attention.** First-token share is averaged over all 1,524 prompts per checkpoint. The other columns use the last quarter of layers on the 127 original HumanEval prompts. Each value divides the region’s attention share by its token share after excluding the first token.
 
 | Model | First-token share | Function name | Parameters | Docstring prose |
 |---|---|---|---|---|
@@ -147,21 +195,26 @@ original HumanEval prompts, first token removed)
 | Word overlap with the original prompt | 0.676 | 0.621 | 0.780 | 0.655 |
 | Code-model description cosine | 0.371 | 0.551 | – | – |
 
-The attention and predictor tables are recomputed, with bootstrap intervals, by
-`cd report && python analyze.py --repo .. --artifacts ../results --embeddings audit_embeddings`.
+The CPU commands above reproduce the attention and predictor tables. The likelihood score uses the adapted model’s probability of the known reference body.
+
+## Code submission
+
+To build one ZIP for the team from a committed revision, run `python scripts/package_submission.py ../CTiML-submission.zip` from a Git checkout. The archive includes the report PDF, editable sources, training recipes, analysis inputs, and scores. It omits model weights, raw per-head tensors, repeated checkpoint generations, and cluster paths in run metadata. Use the same ZIP for every team member.
 
 ## Citations and third-party code
 
 - **DyCodeEval:** S. Chen, P. Pusarla, B. Ray. *DyCodeEval: Dynamic Benchmarking of Reasoning Capabilities in
   Code Large Language Models Under Data Contamination.* ICML 2025.
-  [Paper](https://proceedings.mlr.press/v267/chen25ba.html). We use its released perturbations and replicate
+  [Paper](https://proceedings.mlr.press/v267/chen25ba.html) · [original repository](https://github.com/SeekingDream/DyCodeEval). We use its released perturbations and replicate
   its contamination check.
 - **HumanEval:** M. Chen et al., *Evaluating Large Language Models Trained on Code*, 2021
-  ([repo](https://github.com/openai/human-eval), MIT licence, Copyright (c) OpenAI).
+  ([paper](https://arxiv.org/abs/2107.03374), [repository](https://github.com/openai/human-eval), [MIT license](licenses/HumanEval.txt)).
   `data/HumanEval.jsonl` is included unchanged.
-- **StarCoderBase:** R. Li et al., *StarCoder: may the source be with you!*, 2023 (BigCode OpenRAIL-M).
+- **StarCoderBase:** R. Li et al., *StarCoder: may the source be with you!*, 2023 ([paper](https://arxiv.org/abs/2305.06161), [model card and license](https://huggingface.co/bigcode/starcoderbase-1b)).
   Weights are not redistributed.
 - **BigCode evaluation harness:** [bigcode-evaluation-harness](https://github.com/bigcode-project/bigcode-evaluation-harness)
-  (Apache-2.0), commit `8fc5bae`, cloned by `setup_harness.sh`. Our changes are in `harness.patch` (task
+  ([Apache-2.0](licenses/BigCode-harness.txt)), commit `8fc5bae`, cloned by `setup_harness.sh`. Our changes are in `harness.patch` (task
   registration, pass@5, local HumanEval fallback, MBPP dataset id) and the new task `dycodeeval.py`.
-- **Written by the team:** all other code in `scripts/`, and all generated data and results.
+- **Data releases:** [reorganized HumanEval training set](https://huggingface.co/datasets/HeyixInn0/Reorganized-humaneval) and [DyCodeEval HumanEval rewrites](https://huggingface.co/datasets/CM/Dynamic_HumanEvalZero).
+- **Report format:** [CVPR author kit](https://github.com/cvpr-org/author-kit). The distributed style files retain their upstream notices.
+- **Team contributions:** the controlled exposure runs, paired identifier changes, docstring-swap control, harness adaptations, attention extraction, classifier and selection analyses, and the resulting measurements. The paper’s bibliography covers the remaining models and methods.

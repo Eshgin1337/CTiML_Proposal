@@ -10,16 +10,7 @@
 #SBATCH --array=0-2
 #SBATCH --output=logs/token_probs_%A_%a.out
 #SBATCH --error=logs/token_probs_%A_%a.err
-#
-# Per-token probabilities of prompt + canonical body (original HumanEval and the 5
-# DyCodeEval perturbations, 127 tasks = 762 rows) for StarCoderBase-$SIZE (default 1b):
-#   array 0 = base, 1 = LoRA, 2 = full fine-tune (epoch $EPOCH, default 200)   (all 100pct)
-# Input: data/token_probs/inputs.jsonl (built on the Mac by
-# scripts/attribution_scripts/build_token_prob_inputs.py; copy it here first and check inputs.sha256).
-#
-#   sbatch scripts/slurm_scripts/token_probs.slurm
-#   sbatch --array=1 scripts/slurm_scripts/token_probs.slurm      # one model only
-#   sbatch --export=ALL,EXP=token_probs_renamed scripts/slurm_scripts/token_probs.slurm   # renaming prompts
+# Score reference tokens. Set EXP=token_probs_renamed for the renaming experiment.
 
 set -euo pipefail
 REPO_ROOT="${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"   # submit from the repo root

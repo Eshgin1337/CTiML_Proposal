@@ -10,19 +10,7 @@
 #SBATCH --array=1-2
 #SBATCH --output=logs/codegen_%A_%a.out
 #SBATCH --error=logs/codegen_%A_%a.err
-#
-# Identifier-renaming experiment: greedy codegen for 762 prompts x {original, renamed}
-# (127 tasks; HumanEval original + 5 DyCodeEval perturbations), StarCoderBase-$SIZE, $FRACTION (default 1b, 100pct):
-#   array 0 = base (control, optional), 1 = LoRA, 2 = full fine-tune (epoch $EPOCH, default 200)
-# Input: data/renamed_codegen/inputs.jsonl, built and validated on the Mac by
-# scripts/code_generation_scripts/build_renamed_inputs.py. Resumable: rerunning skips ids already generated.
-#
-#   sbatch scripts/slurm_scripts/codegen_renamed.slurm               # LoRA + full
-#   sbatch --array=0-2 scripts/slurm_scripts/codegen_renamed.slurm   # also the base-model control
-# Other experiments with the same row format (EXP = folder under data/):
-#   sbatch --array=0-2 --export=ALL,EXP=docstring_swap scripts/slurm_scripts/codegen_renamed.slurm
-# Sampling for pass@k (writes data/$EXP/$GEN_SUBDIR/):
-#   sbatch --array=0-2 --export=ALL,N_SAMPLES=5,TEMPERATURE=0.2,GEN_SUBDIR=generations_t0.2_n5 scripts/slurm_scripts/codegen_renamed.slurm
+# Generate completions. Array indices 0, 1 and 2 select base, LoRA and full.
 
 set -euo pipefail
 REPO_ROOT="${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}"   # submit from the repo root
